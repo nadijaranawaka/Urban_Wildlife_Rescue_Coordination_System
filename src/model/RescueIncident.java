@@ -1,9 +1,6 @@
 package model;
 
-import enums.IncidentCondition;
-import enums.IncidentStatus;
-import enums.AnimalType;
-import enums.Priority;
+import enums.*;
 
 import java.util.List;
 
@@ -16,6 +13,7 @@ public class RescueIncident {
     private String location;
     private int animalCount;
     private boolean immediateDanger;
+    private EnvironmentRisk environmentRisk;
     private List<String> specialRequirements;
     private String reporterContact;
 
@@ -31,6 +29,7 @@ public class RescueIncident {
             String location,
             int animalCount,
             boolean immediateDanger,
+            EnvironmentRisk environmentRisk,
             List<String> specialRequirements,
             String reporterContact) {
 
@@ -53,6 +52,11 @@ public class RescueIncident {
         if (condition == null) {
             throw new IllegalArgumentException("Incident condition cannot be empty.");
         }
+        if (environmentRisk == null) {
+            throw new IllegalArgumentException(
+                    "Environmental risk cannot be null."
+            );
+        }
 
         // Store the details passed into the constructor
         this.incidentId = incidentId;
@@ -61,10 +65,9 @@ public class RescueIncident {
         this.location = location;
         this.animalCount = animalCount;
         this.immediateDanger = immediateDanger;
+        this.environmentRisk = environmentRisk;
         this.specialRequirements = specialRequirements;
         this.reporterContact = reporterContact;
-
-        // Every new incident starts with a default priority and awaits team assignment
         this.priority = Priority.MEDIUM;
         this.status = IncidentStatus.PENDING_ASSIGNMENT;
     }
@@ -109,22 +112,26 @@ public class RescueIncident {
     public IncidentStatus getStatus() {
         return status;
     }
+    public EnvironmentRisk getEnvironmentRisk() {
+        return environmentRisk;
+    }
 
     // Returns the incident details in a readable format
     @Override
     public String toString() {
-        return "RescueIncident{" +
-                "incidentId='" + incidentId + '\'' +
-                ", animalType=" + animalType +
-                ", condition=" + condition +
-                ", location='" + location + '\'' +
-                ", animalCount=" + animalCount +
-                ", immediateDanger=" + immediateDanger +
-                ", specialRequirements=" + specialRequirements +
-                ", reporterContact='" + reporterContact + '\'' +
-                ", priority=" + priority +
-                ", status=" + status +
-                '}';
+        return "\n========== RESCUE INCIDENT ==========\n" +
+                "Incident ID        : " + incidentId + "\n" +
+                "Animal Type        : " + animalType + "\n" +
+                "Condition           : " + condition + "\n" +
+                "Location            : " + location + "\n" +
+                "Animal Count        : " + animalCount + "\n" +
+                "Immediate Danger    : " + immediateDanger + "\n" +
+                "Environmental Risk  : " + environmentRisk + "\n" +
+                "Special Requirements: " + specialRequirements + "\n" +
+                "Reporter Contact    : " + reporterContact + "\n" +
+                "Priority            : " + priority + "\n" +
+                "Status              : " + status + "\n" +
+                "=====================================";
     }
 
     // Setters allow selected incident details to be corrected when needed
@@ -164,5 +171,8 @@ public class RescueIncident {
             throw new IllegalArgumentException("Reporter contact cannot be empty.");
         }
         this.reporterContact = reporterContact;
+    }
+    public void setPriority(Priority priority) {
+        this.priority = priority;
     }
 }

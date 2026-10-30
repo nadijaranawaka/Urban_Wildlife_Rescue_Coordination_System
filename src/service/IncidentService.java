@@ -1,15 +1,18 @@
 package service;
 
 import enums.AnimalType;
+import enums.EnvironmentRisk;
 import enums.IncidentCondition;
 import model.RescueIncident;
 import java.util.ArrayList;
 import java.util.List;
 
+
 public class IncidentService {
 
     // Stores all incidents managed by this service.
     private List<RescueIncident> incidents = new ArrayList<>();
+    private PriorityAssessment priorityAssessment = new PriorityAssessment();
 
     // Keeps track of the next number used when generating incident IDs.
     private int nextIncidentNumber = 1;
@@ -48,11 +51,6 @@ public class IncidentService {
         return null;
     }
 
-    // Returns a copy of the list containing all incidents.
-    public List<RescueIncident> getAllIncidents() {
-        return new ArrayList<>(incidents);
-    }
-
     // Generates a unique-looking incident ID using an increasing number.
     private String generateIncidentId() {
         String incidentId = String.format("INC%03d", nextIncidentNumber);
@@ -67,6 +65,7 @@ public class IncidentService {
             String location,
             int animalCount,
             boolean immediateDanger,
+            EnvironmentRisk environmentRisk,
             List<String> specialRequirements,
             String reporterContact) {
 
@@ -79,9 +78,11 @@ public class IncidentService {
                 location,
                 animalCount,
                 immediateDanger,
+                environmentRisk,
                 specialRequirements,
                 reporterContact
         );
+        incident.setPriority(priorityAssessment.assessPriority(incident));
         reportIncident(incident);
         return incident;
     }
@@ -89,5 +90,10 @@ public class IncidentService {
     // Returns the total number of incidents currently stored.
     public int getIncidentCount() {
         return incidents.size();
+    }
+
+    // Returns a copy of the list containing all incidents.
+    public List<RescueIncident> getAllIncidents() {
+        return new ArrayList<>(incidents);
     }
 }
