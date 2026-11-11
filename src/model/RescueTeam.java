@@ -3,6 +3,7 @@ package model;
 import enums.AnimalType;
 import enums.TeamStatus;
 
+import java.util.ArrayList;
 import java.util.List;
 
 
@@ -40,11 +41,31 @@ public class RescueTeam {
                     "Current workload must be between zero and maximum capacity."
             );
         }
+        if (teamMembers == null || teamMembers.isEmpty()) {
+            throw new IllegalArgumentException("Team must have at least one member.");
+        }
+
+        if (animalCategories == null || animalCategories.isEmpty()) {
+            throw new IllegalArgumentException("Team must support at least one animal category.");
+        }
+
+        if (rescueSkills == null || rescueSkills.isEmpty()) {
+            throw new IllegalArgumentException("Team must have at least one rescue skill.");
+        }
+
+        if (equipment == null) {
+            throw new IllegalArgumentException("Equipment list cannot be null.");
+        }
+
+        if (availability == null) {
+            throw new IllegalArgumentException("Team availability cannot be null.");
+        }
+
         this.teamId = teamId;
-        this.teamMembers = teamMembers;
-        this.animalCategories = animalCategories;
-        this.rescueSkills = rescueSkills;
-        this.equipment = equipment;
+        this.teamMembers = new ArrayList<>(teamMembers);
+        this.animalCategories = new ArrayList<>(animalCategories);
+        this.rescueSkills = new ArrayList<>(rescueSkills);
+        this.equipment = new ArrayList<>(equipment);
         this.availability = availability;
         this.maxIncidents = maxIncidents;
         this.currentWorkload = currentWorkload;
@@ -56,19 +77,19 @@ public class RescueTeam {
     }
 
     public List<String> getTeamMembers() {
-        return teamMembers;
+        return new ArrayList<>(teamMembers);
     }
 
     public List<AnimalType> getAnimalCategories() {
-        return animalCategories;
+        return new ArrayList<>(animalCategories);
     }
 
     public List<String> getRescueSkills() {
-        return rescueSkills;
+        return new ArrayList<>(rescueSkills);
     }
 
     public List<String> getEquipment() {
-        return equipment;
+        return new ArrayList<>(equipment);
     }
 
     public TeamStatus getAvailability() {
@@ -85,22 +106,45 @@ public class RescueTeam {
 
     // Setters
     public void setTeamMembers(List<String> teamMembers) {
-        this.teamMembers = teamMembers;
+        if (teamMembers == null || teamMembers.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Team must have at least one member."
+            );
+        }
+        this.teamMembers = new ArrayList<>(teamMembers);
     }
 
     public void setAnimalCategories(List<AnimalType> animalCategories) {
-        this.animalCategories = animalCategories;
+        if (animalCategories == null || animalCategories.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Team must support at least one animal category."
+            );
+        }
+        this.animalCategories = new ArrayList<>(animalCategories);
     }
 
     public void setRescueSkills(List<String> rescueSkills) {
-        this.rescueSkills = rescueSkills;
+        if (rescueSkills == null || rescueSkills.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Team must have at least one rescue skill."
+            );
+        }
+        this.rescueSkills = new ArrayList<>(rescueSkills);
     }
 
     public void setEquipment(List<String> equipment) {
-        this.equipment = equipment;
+        if (equipment == null) {
+            throw new IllegalArgumentException(
+                    "Equipment list cannot be null."
+            );
+        }
+        this.equipment = new ArrayList<>(equipment);
     }
 
     public void setAvailability(TeamStatus availability) {
+        if (availability == null) {
+            throw new IllegalArgumentException("Team availability cannot be null.");
+        }
         this.availability = availability;
     }
     public void setTeamId(String teamId) {
@@ -135,16 +179,13 @@ public class RescueTeam {
 
     @Override
     public String toString() {
-        return "RescueTeam{" +
-                "teamId='" + teamId + '\'' +
-                ", teamMembers=" + teamMembers +
-                ", rescueSkills=" + rescueSkills +
-                ", equipment=" + equipment +
-                ", animalCategories=" + animalCategories +
-                ", availability=" + availability +
-                ", currentWorkload=" + currentWorkload +
-                ", maxIncidents=" + maxIncidents +
-                '}';
+        return "Team ID: " + teamId +
+                " | Members: " + teamMembers +
+                " | Animals: " + animalCategories +
+                " | Skills: " + rescueSkills +
+                " | Equipment: " + equipment +
+                " | Status: " + availability +
+                " | Workload: " + currentWorkload + "/" + maxIncidents;
     }
 
     // Check if the team is available
