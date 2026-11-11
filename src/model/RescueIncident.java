@@ -1,7 +1,6 @@
 package model;
 
 import enums.*;
-
 import java.util.List;
 
 public class RescueIncident {
@@ -20,6 +19,7 @@ public class RescueIncident {
     // These are set when the incident is created and updated by the system later
     private Priority priority;
     private IncidentStatus status;
+    private RescueTeam assignedTeam;
 
     // Creates an incident using the details provided by the reporter
     public RescueIncident(
@@ -70,6 +70,7 @@ public class RescueIncident {
         this.reporterContact = reporterContact;
         this.priority = Priority.MEDIUM;
         this.status = IncidentStatus.PENDING_ASSIGNMENT;
+        this.assignedTeam = null;
     }
 
     // Getters
@@ -114,6 +115,11 @@ public class RescueIncident {
     }
     public EnvironmentRisk getEnvironmentRisk() {
         return environmentRisk;
+    }
+
+    // Returns the team assigned to this incident
+    public RescueTeam getAssignedTeam() {
+        return assignedTeam;
     }
 
     // Returns the incident details in a readable format
@@ -174,5 +180,19 @@ public class RescueIncident {
     }
     public void setPriority(Priority priority) {
         this.priority = priority;
+    }
+    public void setAssignedTeam(RescueTeam assignedTeam) {
+        if (assignedTeam == null) {
+            throw new IllegalArgumentException("Assigned team cannot be null.");
+        }
+
+        this.assignedTeam = assignedTeam;
+    }
+    public void setStatus(IncidentStatus status) {
+        if (status == null) {
+            throw new IllegalArgumentException("Incident status cannot be null.");
+        }
+
+        this.status = status;
     }
 }
