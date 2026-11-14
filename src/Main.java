@@ -115,6 +115,14 @@ public class Main {
             System.out.println("Status Error: " + e.getMessage());
         }
 
+        System.out.println("\n--- Workload Validation Test ---");
+
+        try {
+            team.setCurrentWorkload(-1);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Workload Error: " + e.getMessage());
+        }
+
     }
 
 }

@@ -18,6 +18,11 @@ public class AssignmentService {
             IncidentService incidentService,
             RescueTeamService teamService) {
 
+        if (incidentService == null || teamService == null) {
+            throw new IllegalArgumentException(
+                    "IncidentService and RescueTeamService cannot be null.");
+        }
+
         this.incidentService = incidentService;
         this.teamService = teamService;
     }
@@ -155,7 +160,10 @@ public class AssignmentService {
                         "No rescue team assigned to this incident.");
             }
 
-            team.setCurrentWorkload(team.getCurrentWorkload() - 1);
+            if (team.getCurrentWorkload() <= 0) {
+                throw new IllegalStateException(
+                        "Cannot complete incident: team workload is already zero.");
+            }
         }
 
         incident.setStatus(newStatus);
