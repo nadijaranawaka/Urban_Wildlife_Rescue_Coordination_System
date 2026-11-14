@@ -6,7 +6,8 @@ import service.IncidentService;
 import java.util.List;
 import model.RescueTeam;
 import service.RescueTeamService;
-
+import storage.IncidentFileHandler;
+import java.io.IOException;
 
 public class Main {
     public static void main(String[] args) {
@@ -122,7 +123,29 @@ public class Main {
         } catch (IllegalArgumentException e) {
             System.out.println("Workload Error: " + e.getMessage());
         }
+        IncidentFileHandler fileHandler = new IncidentFileHandler();
+        try {
+            fileHandler.saveIncidents(
+                    incidentService.getAllIncidents(),
+                    "data/incidents.csv"
+            );
+            List<RescueIncident> loadedIncidents =
+                    fileHandler.loadIncidents("data/incidents.csv");
 
+            System.out.println("Total Loaded: " + loadedIncidents.size());
+
+            for (RescueIncident loaded : loadedIncidents) {
+
+                System.out.println("ID: " + loaded.getIncidentId());
+                System.out.println("Animal: " + loaded.getAnimalType());
+                System.out.println("Priority: " + loaded.getPriority());
+                System.out.println("Status: " + loaded.getStatus());
+                System.out.println("Requirements: " + loaded.getSpecialRequirements());
+            }
+
+        } catch (IOException e) {
+            System.out.println("Loading Error: " + e.getMessage());
+        }
     }
 
 }

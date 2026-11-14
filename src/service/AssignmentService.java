@@ -164,6 +164,7 @@ public class AssignmentService {
                 throw new IllegalStateException(
                         "Cannot complete incident: team workload is already zero.");
             }
+            team.setCurrentWorkload(team.getCurrentWorkload() - 1);
         }
 
         incident.setStatus(newStatus);
