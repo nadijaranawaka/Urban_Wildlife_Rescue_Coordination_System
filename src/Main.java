@@ -1,12 +1,11 @@
-import enums.EnvironmentRisk;
+import enums.*;
 import model.RescueIncident;
+import service.AssignmentService;
 import service.IncidentService;
-import enums.AnimalType;
-import enums.IncidentCondition;
+
 import java.util.List;
 import model.RescueTeam;
 import service.RescueTeamService;
-import enums.TeamStatus;
 
 
 public class Main {
@@ -23,7 +22,7 @@ public class Main {
                 1,
                 false,
                 environmentRisk,
-                List.of("First Aid Required"),
+                List.of("First Aid Kit"),
                 "0775196167"
         );
         incidentService.getAllIncidents().forEach(System.out::println);
@@ -34,7 +33,7 @@ public class Main {
                 "TEAM001",
                 List.of("John", "David"),
                 List.of(AnimalType.BIRD, AnimalType.MAMMAL),
-                List.of("First Aid", "Animal Rescue"),
+                List.of("First Aid", "Animal Handling"),
                 List.of("First Aid Kit", "Rescue Cage"),
                 TeamStatus.AVAILABLE,
                 5,
@@ -42,6 +41,79 @@ public class Main {
         );
 
         teamService.getAllTeams().forEach(System.out::println);
+
+        AssignmentService assignmentService =
+                new AssignmentService(incidentService, teamService);
+
+        System.out.println("Animal Compatible: "
+                + assignmentService.isAnimalCompatible(incident, team));
+
+        System.out.println("Equipment Compatible: "
+                + assignmentService.hasRequiredEquipment(incident, team));
+
+        System.out.println("Skills Compatible: "
+                + assignmentService.hasRequiredSkills(incident, team));
+
+        System.out.println("Team Available: "
+                + assignmentService.isTeamAvailable(team));
+
+        System.out.println("Incident Requirements: "
+                + incident.getSpecialRequirements());
+
+        System.out.println("Team Equipment: "
+                + team.getEquipment());
+
+        assignmentService.assignTeam(
+                incident.getIncidentId(),
+                team.getTeamId()
+        );
+
+        System.out.println("Incident Status: " + incident.getStatus());
+
+        System.out.println("Assigned Team: "
+                + incident.getAssignedTeam().getTeamId());
+
+        System.out.println("Team Workload: "
+                + team.getCurrentWorkload());
+
+        try {
+            assignmentService.assignTeam(
+                    incident.getIncidentId(),
+                    team.getTeamId()
+            );
+        } catch (IllegalStateException e) {
+            System.out.println("Assignment Error: " + e.getMessage());
+        }
+        System.out.println("\n--- Incident Status Update Test ---");
+
+        // Start the rescue operation
+        assignmentService.updateIncidentStatus(
+                incident.getIncidentId(),
+                IncidentStatus.IN_PROGRESS
+        );
+
+        System.out.println("Status: " + incident.getStatus());
+        System.out.println("Workload: " + team.getCurrentWorkload());
+
+        // Complete the rescue operation
+        assignmentService.updateIncidentStatus(
+                incident.getIncidentId(),
+                IncidentStatus.COMPLETED
+        );
+
+        System.out.println("Status: " + incident.getStatus());
+        System.out.println("Workload: " + team.getCurrentWorkload());
+        System.out.println("\n--- Invalid Status Test ---");
+
+        try {
+            assignmentService.updateIncidentStatus(
+                    incident.getIncidentId(),
+                    IncidentStatus.IN_PROGRESS
+            );
+
+        } catch (IllegalStateException e) {
+            System.out.println("Status Error: " + e.getMessage());
+        }
 
     }
 

@@ -1,15 +1,18 @@
 package service;
 
+import enums.IncidentStatus;
 import model.RescueIncident;
 import model.RescueTeam;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 public class AssignmentService {
 
-    private IncidentService incidentService;
-    private RescueTeamService teamService;
-    private SkillAssessment skillAssessment = new SkillAssessment();
+    private final IncidentService incidentService;
+    private final RescueTeamService teamService;
+    private final SkillAssessment skillAssessment = new SkillAssessment();
 
     public AssignmentService(
             IncidentService incidentService,
@@ -21,24 +24,141 @@ public class AssignmentService {
     public boolean isAnimalCompatible(
             RescueIncident incident,
             RescueTeam team) {
-
+        if (incident == null || team == null) {
+            throw new IllegalArgumentException(
+                    "Incident and rescue team cannot be null.");
+        }
         return team.getAnimalCategories()
                 .contains(incident.getAnimalType());
     }
     public boolean hasRequiredEquipment(
             RescueIncident incident,
             RescueTeam team) {
-
+        if (incident == null || team == null) {
+            throw new IllegalArgumentException(
+                    "Incident and rescue team cannot be null.");
+        }
         return team.getEquipment().containsAll(incident.getSpecialRequirements());
     }
     public boolean hasRequiredSkills(
             RescueIncident incident,
             RescueTeam team) {
-
+        if (incident == null || team == null) {
+            throw new IllegalArgumentException(
+                    "Incident and rescue team cannot be null.");
+        }
         List<String> requiredSkills =
                 skillAssessment.determineRequiredSkills(incident);
 
         return team.getRescueSkills().containsAll(requiredSkills);
+    }
+    public boolean isTeamAvailable(RescueTeam team) {
+
+        if (team == null) {
+            throw new IllegalArgumentException("Rescue team cannot be null.");
+        }
+
+        return team.isAvailable();
+    }
+    public boolean isTeamSuitable(
+            RescueIncident incident,
+            RescueTeam team) {
+
+        if (incident == null || team == null) {
+            throw new IllegalArgumentException(
+                    "Incident and rescue team cannot be null.");
+        }
+
+        return isAnimalCompatible(incident, team)
+                && hasRequiredEquipment(incident, team)
+                && hasRequiredSkills(incident, team)
+                && isTeamAvailable(team);
+    }
+    public List<RescueTeam> findSuitableTeams(RescueIncident incident) {
+
+        if (incident == null) {
+            throw new IllegalArgumentException("Incident cannot be null.");
+        }
+
+        List<RescueTeam> suitableTeams = new ArrayList<>();
+
+        for (RescueTeam team : teamService.getAllTeams()) {
+
+            if (isTeamSuitable(incident, team)) {
+                suitableTeams.add(team);
+            }
+        }
+        suitableTeams.sort(
+                Comparator.comparingInt(RescueTeam::getCurrentWorkload)
+        );
+        return suitableTeams;
+    }
+    public synchronized void assignTeam(String incidentId, String teamId) {
+
+        RescueIncident incident = incidentService.findIncidentById(incidentId);
+        RescueTeam team = teamService.findTeamById(teamId);
+
+        if (incident == null || team == null) {
+            throw new IllegalArgumentException(
+                    "Incident or rescue team not found.");
+        }
+        if (incident.getStatus() != IncidentStatus.PENDING_ASSIGNMENT) {
+            throw new IllegalStateException(
+                    "Only pending incidents can be assigned.");
+        }
+
+        if (!isTeamSuitable(incident, team)) {
+            throw new IllegalArgumentException(
+                    "Selected rescue team is not suitable for this incident.");
+        }
+        incident.setAssignedTeam(team);
+        incident.setStatus(IncidentStatus.ASSIGNED);
+        team.setCurrentWorkload(team.getCurrentWorkload() + 1);
+
+    }
+    public synchronized void updateIncidentStatus(
+            String incidentId,
+            IncidentStatus newStatus) {
+
+        RescueIncident incident =
+                incidentService.findIncidentById(incidentId);
+
+        if (incident == null) {
+            throw new IllegalArgumentException(
+                    "Incident not found.");
+        }
+
+        if (newStatus == null) {
+            throw new IllegalArgumentException(
+                    "New status cannot be null.");
+        }
+        IncidentStatus currentStatus = incident.getStatus();
+
+        boolean validTransition =
+                (currentStatus == IncidentStatus.ASSIGNED
+                        && newStatus == IncidentStatus.IN_PROGRESS)
+                        ||
+                        (currentStatus == IncidentStatus.IN_PROGRESS
+                                && newStatus == IncidentStatus.COMPLETED);
+
+        if (!validTransition) {
+            throw new IllegalStateException(
+                    "Invalid incident status transition: "
+                            + currentStatus + " to " + newStatus);
+        }
+        if (newStatus == IncidentStatus.COMPLETED) {
+
+            RescueTeam team = incident.getAssignedTeam();
+
+            if (team == null) {
+                throw new IllegalStateException(
+                        "No rescue team assigned to this incident.");
+            }
+
+            team.setCurrentWorkload(team.getCurrentWorkload() - 1);
+        }
+
+        incident.setStatus(newStatus);
     }
 
 }
