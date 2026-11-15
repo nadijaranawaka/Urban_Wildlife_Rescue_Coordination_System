@@ -78,4 +78,10 @@ public class RescueTeamService {
     public List<RescueTeam> getAllTeams() {
         return new ArrayList<>(rescueTeams);
     }
+
+    public void loadTeams(List<RescueTeam> loadedTeams) {
+        for (RescueTeam team : loadedTeams) {
+            registerRescueTeam(team);
+        }
+    }
 }

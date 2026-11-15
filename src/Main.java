@@ -8,6 +8,7 @@ import model.RescueTeam;
 import service.RescueTeamService;
 import storage.IncidentFileHandler;
 import java.io.IOException;
+import storage.RescueTeamFileHandler;
 
 public class Main {
     public static void main(String[] args) {
@@ -124,15 +125,41 @@ public class Main {
             System.out.println("Workload Error: " + e.getMessage());
         }
         IncidentFileHandler fileHandler = new IncidentFileHandler();
+        RescueTeamFileHandler teamFileHandler = new RescueTeamFileHandler();
+
         try {
+            // Save incidents
             fileHandler.saveIncidents(
                     incidentService.getAllIncidents(),
                     "data/incidents.csv"
             );
-            List<RescueIncident> loadedIncidents =
-                    fileHandler.loadIncidents("data/incidents.csv");
 
-            System.out.println("Total Loaded: " + loadedIncidents.size());
+            // Save rescue teams
+            teamFileHandler.saveTeams(
+                    teamService.getAllTeams(),
+                    "data/teams.csv"
+            );
+
+            System.out.println("Incidents and teams saved successfully.");
+
+            // Load teams first
+            List<RescueTeam> loadedTeams =
+                    teamFileHandler.loadTeams("data/teams.csv");
+
+            // Load incidents using the loaded teams
+            List<RescueIncident> loadedIncidents =
+                    fileHandler.loadIncidents(
+                            "data/incidents.csv",
+                            loadedTeams
+                    );
+
+            System.out.println("\n--- Loaded Rescue Teams ---");
+
+            for (RescueTeam loadedTeam : loadedTeams) {
+                System.out.println(loadedTeam);
+            }
+
+            System.out.println("\n--- Loaded Rescue Incidents ---");
 
             for (RescueIncident loaded : loadedIncidents) {
 
@@ -140,12 +167,18 @@ public class Main {
                 System.out.println("Animal: " + loaded.getAnimalType());
                 System.out.println("Priority: " + loaded.getPriority());
                 System.out.println("Status: " + loaded.getStatus());
-                System.out.println("Requirements: " + loaded.getSpecialRequirements());
+
+                System.out.println(
+                        "Restored Team: " +
+                                (loaded.getAssignedTeam() == null
+                                        ? "None"
+                                        : loaded.getAssignedTeam().getTeamId())
+                );
             }
 
         } catch (IOException e) {
-            System.out.println("Loading Error: " + e.getMessage());
+            System.out.println("CSV Error: " + e.getMessage());
         }
-    }
 
+   }
 }

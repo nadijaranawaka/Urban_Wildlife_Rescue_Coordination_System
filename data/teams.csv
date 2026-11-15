@@ -1,0 +1,2 @@
+TeamID,Members,AnimalCategories,RescueSkills,Equipment,Availability,MaxIncidents,CurrentWorkload
+"TEAM001","John|David","BIRD|MAMMAL","First Aid|Animal Handling","First Aid Kit|Rescue Cage","AVAILABLE",5,0

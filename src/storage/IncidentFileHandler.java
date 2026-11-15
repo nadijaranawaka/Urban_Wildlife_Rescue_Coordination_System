@@ -3,6 +3,7 @@ package storage;
 
 import model.RescueIncident;
 import enums.*;
+import model.RescueTeam;
 
 import java.io.*;
 import java.util.ArrayList;
@@ -13,8 +14,7 @@ public class IncidentFileHandler {
     private static final String CSV_HEADER =
             "IncidentID,AnimalType,Condition,Location,AnimalCount,ImmediateDanger,EnvironmentRisk,Priority,Status,AssignedTeam,SpecialRequirements,ReporterContact";
 
-    public void saveIncidents(List<RescueIncident> incidents, String filePath)
-            throws IOException {
+    public void saveIncidents(List<RescueIncident> incidents, String filePath) throws IOException {
 
         File file = new File(filePath);
         File parentFolder = file.getParentFile();
@@ -58,7 +58,6 @@ public class IncidentFileHandler {
             }
         }
     }
-
     private String escapeCSV(String value) {
         if (value == null) {
             return "";
@@ -66,9 +65,7 @@ public class IncidentFileHandler {
 
         return "\"" + value.replace("\"", "\"\"") + "\"";
     }
-
-    public List<RescueIncident> loadIncidents(String filePath)
-            throws IOException {
+    public List<RescueIncident> loadIncidents(String filePath,List<RescueTeam> teams) throws IOException {
 
         List<RescueIncident> incidents = new ArrayList<>();
 
@@ -135,20 +132,27 @@ public class IncidentFileHandler {
 
                 // Team reconnection will be implemented later
                 if (!assignedTeamId.isEmpty()) {
-                    System.out.println(
-                            "Team to restore: " + assignedTeamId
-                    );
+                    RescueTeam assignedTeam = null;
+                    for (RescueTeam team : teams) {
+                        if (team.getTeamId().equals(assignedTeamId)) {
+                            assignedTeam = team;
+                            break;
+                        }
+                    }
+                    if (assignedTeam == null) {
+                        throw new IOException(
+                                "Assigned team not found for incident: " + incidentId
+                        );
+                    }
+                    incident.setAssignedTeam(assignedTeam);
                 }
-
                 incidents.add(incident);
             }
         }
 
         return incidents;
     }
-
-    private void validateCSVRow(List<String> values, int lineNumber)
-            throws IOException {
+    private void validateCSVRow(List<String> values, int lineNumber) throws IOException {
 
         if (values.size() != 12) {
             throw new IOException(
@@ -262,7 +266,6 @@ public class IncidentFileHandler {
             );
         }
     }
-
     private List<String> parseCSVLine(String line) throws IOException {
         List<String> values = new ArrayList<>();
         StringBuilder currentValue = new StringBuilder();

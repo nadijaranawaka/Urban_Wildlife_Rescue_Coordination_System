@@ -96,4 +96,15 @@ public class IncidentService {
     public List<RescueIncident> getAllIncidents() {
         return new ArrayList<>(incidents);
     }
+
+    public void loadIncidents(List<RescueIncident> loadedIncidents) {
+        for (RescueIncident incident : loadedIncidents) {
+            if (findIncidentById(incident.getIncidentId()) != null) {
+                throw new IllegalArgumentException(
+                        "Duplicate incident ID: " + incident.getIncidentId()
+                );
+            }
+            incidents.add(incident);
+        }
+    }
 }
