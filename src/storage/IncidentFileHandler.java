@@ -130,7 +130,6 @@ public class IncidentFileHandler {
                 incident.setPriority(priority);
                 incident.setStatus(status);
 
-                // Team reconnection will be implemented later
                 if (!assignedTeamId.isEmpty()) {
                     RescueTeam assignedTeam = null;
                     for (RescueTeam team : teams) {

@@ -98,13 +98,27 @@ public class IncidentService {
     }
 
     public void loadIncidents(List<RescueIncident> loadedIncidents) {
+
         for (RescueIncident incident : loadedIncidents) {
+
             if (findIncidentById(incident.getIncidentId()) != null) {
                 throw new IllegalArgumentException(
                         "Duplicate incident ID: " + incident.getIncidentId()
                 );
             }
+
             incidents.add(incident);
+
+            String id = incident.getIncidentId();
+
+            if (id.matches("INC\\d+")) {
+
+                int number = Integer.parseInt(id.substring(3));
+
+                if (number >= nextIncidentNumber) {
+                    nextIncidentNumber = number + 1;
+                }
+            }
         }
     }
 }

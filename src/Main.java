@@ -1,184 +1,105 @@
-import enums.*;
 import model.RescueIncident;
-import service.AssignmentService;
-import service.IncidentService;
-
-import java.util.List;
 import model.RescueTeam;
+import service.IncidentService;
 import service.RescueTeamService;
+import service.AssignmentService;
 import storage.IncidentFileHandler;
-import java.io.IOException;
 import storage.RescueTeamFileHandler;
 
+import java.io.File;
+import java.io.IOException;
+import java.util.List;
+
 public class Main {
+
     public static void main(String[] args) {
+
+        // Initialize services
         IncidentService incidentService = new IncidentService();
-        AnimalType animalType = AnimalType.BIRD;
-        IncidentCondition condition = IncidentCondition.DISPLACED;
-        EnvironmentRisk environmentRisk = EnvironmentRisk.LOW;
-
-        RescueIncident incident = incidentService.createIncident(
-                animalType,
-                condition,
-                "Colombo",
-                1,
-                false,
-                environmentRisk,
-                List.of("First Aid Kit"),
-                "0775196167"
-        );
-        incidentService.getAllIncidents().forEach(System.out::println);
-
         RescueTeamService teamService = new RescueTeamService();
 
-        RescueTeam team = teamService.createRescueTeam(
-                "TEAM001",
-                List.of("John", "David"),
-                List.of(AnimalType.BIRD, AnimalType.MAMMAL),
-                List.of("First Aid", "Animal Handling"),
-                List.of("First Aid Kit", "Rescue Cage"),
-                TeamStatus.AVAILABLE,
-                5,
-                0
-        );
+        AssignmentService assignmentService = new AssignmentService(incidentService, teamService);
 
-        teamService.getAllTeams().forEach(System.out::println);
-
-        AssignmentService assignmentService =
-                new AssignmentService(incidentService, teamService);
-
-        System.out.println("Animal Compatible: "
-                + assignmentService.isAnimalCompatible(incident, team));
-
-        System.out.println("Equipment Compatible: "
-                + assignmentService.hasRequiredEquipment(incident, team));
-
-        System.out.println("Skills Compatible: "
-                + assignmentService.hasRequiredSkills(incident, team));
-
-        System.out.println("Team Available: "
-                + assignmentService.isTeamAvailable(team));
-
-        System.out.println("Incident Requirements: "
-                + incident.getSpecialRequirements());
-
-        System.out.println("Team Equipment: "
-                + team.getEquipment());
-
-        assignmentService.assignTeam(
-                incident.getIncidentId(),
-                team.getTeamId()
-        );
-
-        System.out.println("Incident Status: " + incident.getStatus());
-
-        System.out.println("Assigned Team: "
-                + incident.getAssignedTeam().getTeamId());
-
-        System.out.println("Team Workload: "
-                + team.getCurrentWorkload());
-
-        try {
-            assignmentService.assignTeam(
-                    incident.getIncidentId(),
-                    team.getTeamId()
-            );
-        } catch (IllegalStateException e) {
-            System.out.println("Assignment Error: " + e.getMessage());
-        }
-        System.out.println("\n--- Incident Status Update Test ---");
-
-        // Start the rescue operation
-        assignmentService.updateIncidentStatus(
-                incident.getIncidentId(),
-                IncidentStatus.IN_PROGRESS
-        );
-
-        System.out.println("Status: " + incident.getStatus());
-        System.out.println("Workload: " + team.getCurrentWorkload());
-
-        // Complete the rescue operation
-        assignmentService.updateIncidentStatus(
-                incident.getIncidentId(),
-                IncidentStatus.COMPLETED
-        );
-
-        System.out.println("Status: " + incident.getStatus());
-        System.out.println("Workload: " + team.getCurrentWorkload());
-        System.out.println("\n--- Invalid Status Test ---");
-
-        try {
-            assignmentService.updateIncidentStatus(
-                    incident.getIncidentId(),
-                    IncidentStatus.IN_PROGRESS
-            );
-
-        } catch (IllegalStateException e) {
-            System.out.println("Status Error: " + e.getMessage());
-        }
-
-        System.out.println("\n--- Workload Validation Test ---");
-
-        try {
-            team.setCurrentWorkload(-1);
-        } catch (IllegalArgumentException e) {
-            System.out.println("Workload Error: " + e.getMessage());
-        }
-        IncidentFileHandler fileHandler = new IncidentFileHandler();
+        // Initialize file handlers
+        IncidentFileHandler incidentFileHandler = new IncidentFileHandler();
         RescueTeamFileHandler teamFileHandler = new RescueTeamFileHandler();
 
+        // CSV file paths
+        String incidentPath = "data/incidents.csv";
+        String teamPath = "data/teams.csv";
+
+        System.out.println("=== Wildlife Rescue Coordination System ===");
+
         try {
-            // Save incidents
-            fileHandler.saveIncidents(
-                    incidentService.getAllIncidents(),
-                    "data/incidents.csv"
-            );
 
-            // Save rescue teams
-            teamFileHandler.saveTeams(
-                    teamService.getAllTeams(),
-                    "data/teams.csv"
-            );
+            // STEP 1: Load rescue teams first
+            File teamFile = new File(teamPath);
 
-            System.out.println("Incidents and teams saved successfully.");
+            if (teamFile.exists()) {
 
-            // Load teams first
-            List<RescueTeam> loadedTeams =
-                    teamFileHandler.loadTeams("data/teams.csv");
+                List<RescueTeam> loadedTeams = teamFileHandler.loadTeams(teamPath);
 
-            // Load incidents using the loaded teams
-            List<RescueIncident> loadedIncidents =
-                    fileHandler.loadIncidents(
-                            "data/incidents.csv",
-                            loadedTeams
-                    );
+                teamService.loadTeams(loadedTeams);
 
-            System.out.println("\n--- Loaded Rescue Teams ---");
+                System.out.println("Rescue teams loaded successfully.");
 
-            for (RescueTeam loadedTeam : loadedTeams) {
-                System.out.println(loadedTeam);
+            } else {
+
+                System.out.println("No saved rescue teams found.");
+
             }
 
-            System.out.println("\n--- Loaded Rescue Incidents ---");
+            // STEP 2: Load incidents
+            File incidentFile = new File(incidentPath);
 
-            for (RescueIncident loaded : loadedIncidents) {
+            if (incidentFile.exists()) {
 
-                System.out.println("ID: " + loaded.getIncidentId());
-                System.out.println("Animal: " + loaded.getAnimalType());
-                System.out.println("Priority: " + loaded.getPriority());
-                System.out.println("Status: " + loaded.getStatus());
+                List<RescueIncident> loadedIncidents = incidentFileHandler.loadIncidents(incidentPath, teamService.getAllTeams());
 
-                System.out.println(
-                        "Restored Team: " +
-                                (loaded.getAssignedTeam() == null
-                                        ? "None"
-                                        : loaded.getAssignedTeam().getTeamId())
-                );
+                incidentService.loadIncidents(loadedIncidents);
+
+                System.out.println("Incidents loaded successfully.");
+
+            } else {
+
+                System.out.println("No saved incidents found.");
+
             }
 
-        } catch (IOException e) {
-            System.out.println("CSV Error: " + e.getMessage());
+            // STEP 3: Display restored data
+            System.out.println("\n--- Application Data ---");
+
+            System.out.println("Total Rescue Teams: " + teamService.getAllTeams().size());
+
+            System.out.println("Total Incidents: " + incidentService.getIncidentCount());
+
+            // Display incident details
+            for (RescueIncident incident : incidentService.getAllIncidents()) {
+
+                System.out.println("\nIncident ID: " + incident.getIncidentId());
+
+                System.out.println("Status: " + incident.getStatus());
+
+                if (incident.getAssignedTeam() != null) {
+
+                    System.out.println("Assigned Team: " + incident.getAssignedTeam().getTeamId());
+
+                } else {
+
+                    System.out.println("Assigned Team: None");
+
+                }
+            }
+
+            System.out.println("\nApplication started successfully.");
+
+        } catch (IOException | IllegalArgumentException | IllegalStateException e) {
+
+            System.out.println("Startup Error: " + e.getMessage());
+            System.out.println("Application stopped to protect saved data.");
+            return;
+
         }
 
-   }
+    }
 }
