@@ -137,6 +137,7 @@ public class RescueIncident {
                 "Reporter Contact    : " + reporterContact + "\n" +
                 "Priority            : " + priority + "\n" +
                 "Status              : " + status + "\n" +
+                "Assigned Team       : " + (assignedTeam == null ? "None" : assignedTeam.getTeamId()) + "\n" +
                 "=====================================";
     }
 

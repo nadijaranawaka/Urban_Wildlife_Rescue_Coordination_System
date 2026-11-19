@@ -60,17 +60,14 @@ public class RescueTeamService {
     // Searches for a rescue team using its unique team ID
     // Returns the matching team or null if no team is found
     public RescueTeam findTeamById(String teamId) {
-
         if (teamId == null || teamId.isBlank()) {
             throw new IllegalArgumentException("Team ID cannot be empty.");
         }
-
         for (RescueTeam team : rescueTeams) {
-            if (team.getTeamId().equals(teamId)) {
+            if (team.getTeamId().equalsIgnoreCase(teamId.trim())) {
                 return team;
             }
         }
-
         return null;
     }
 

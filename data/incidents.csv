@@ -1,2 +1,2 @@
 IncidentID,AnimalType,Condition,Location,AnimalCount,ImmediateDanger,EnvironmentRisk,Priority,Status,AssignedTeam,SpecialRequirements,ReporterContact
-"INC001","BIRD","DISPLACED","Colombo",1,false,"LOW","LOW","COMPLETED","TEAM001","First Aid Kit","0775196167"
+"INC001","REPTILE","TRAPPED","Gampaha",3,true,"HIGH","CRITICAL","COMPLETED","TEAM001","Climbing Equipment","0771231234"

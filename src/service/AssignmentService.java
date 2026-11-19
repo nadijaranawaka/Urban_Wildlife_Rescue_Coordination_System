@@ -36,14 +36,23 @@ public class AssignmentService {
         return team.getAnimalCategories()
                 .contains(incident.getAnimalType());
     }
-    public boolean hasRequiredEquipment(
-            RescueIncident incident,
-            RescueTeam team) {
+    public boolean hasRequiredEquipment(RescueIncident incident, RescueTeam team) {
         if (incident == null || team == null) {
-            throw new IllegalArgumentException(
-                    "Incident and rescue team cannot be null.");
+            throw new IllegalArgumentException("Incident and rescue team cannot be null.");
         }
-        return team.getEquipment().containsAll(incident.getSpecialRequirements());
+        for (String requirement : incident.getSpecialRequirements()) {
+            boolean found = false;
+            for (String item : team.getEquipment()) {
+                if (item.trim().equalsIgnoreCase(requirement.trim())) {
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) {
+                return false;
+            }
+        }
+        return true;
     }
     public boolean hasRequiredSkills(
             RescueIncident incident,

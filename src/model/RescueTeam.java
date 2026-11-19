@@ -5,6 +5,7 @@ import enums.TeamStatus;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 
 public class RescueTeam {
@@ -17,6 +18,16 @@ public class RescueTeam {
     private TeamStatus availability;
     private int maxIncidents;
     private int currentWorkload;
+    private static final Set<String> VALID_SKILLS = Set.of(
+            "Animal First Aid",
+            "Animal Extraction",
+            "Animal Handling",
+            "Animal Care",
+            "Climbing",
+            "Swimming"
+    );
+
+
 
     //create Rescue team using constructor
     public RescueTeam(
@@ -33,6 +44,7 @@ public class RescueTeam {
         if (teamId == null || teamId.isBlank()) {
             throw new IllegalArgumentException("Team ID cannot be empty.");
         }
+        this.teamId = teamId.trim().toUpperCase();
         if (maxIncidents <= 0) {
             throw new IllegalArgumentException("Maximum incidents must be greater than zero.");
         }
@@ -60,11 +72,9 @@ public class RescueTeam {
         if (availability == null) {
             throw new IllegalArgumentException("Team availability cannot be null.");
         }
-
-        this.teamId = teamId;
         this.teamMembers = new ArrayList<>(teamMembers);
         this.animalCategories = new ArrayList<>(animalCategories);
-        this.rescueSkills = new ArrayList<>(rescueSkills);
+        this.rescueSkills = validateSkills(rescueSkills);
         this.equipment = new ArrayList<>(equipment);
         this.availability = availability;
         this.maxIncidents = maxIncidents;
@@ -129,7 +139,7 @@ public class RescueTeam {
                     "Team must have at least one rescue skill."
             );
         }
-        this.rescueSkills = new ArrayList<>(rescueSkills);
+        this.rescueSkills = validateSkills(rescueSkills);
     }
 
     public void setEquipment(List<String> equipment) {
@@ -146,12 +156,6 @@ public class RescueTeam {
             throw new IllegalArgumentException("Team availability cannot be null.");
         }
         this.availability = availability;
-    }
-    public void setTeamId(String teamId) {
-        if (teamId == null || teamId.isBlank()) {
-            throw new IllegalArgumentException("Team ID cannot be empty.");
-        }
-        this.teamId = teamId;
     }
 
     public void setMaxIncidents(int maxIncidents) {
@@ -195,5 +199,33 @@ public class RescueTeam {
         }
         return false;
     }
+
+    // Validate the skills list
+    private List<String> validateSkills(List<String> skills) {
+        if (skills == null || skills.isEmpty()) {
+            throw new IllegalArgumentException("Team must have at least one rescue skill.");
+        }
+        List<String> validatedSkills = new ArrayList<>();
+        for (String skill : skills) {
+            if (skill == null || skill.isBlank()) {
+                throw new IllegalArgumentException("Rescue skill cannot be empty.");
+            }
+            String matchedSkill = null;
+            for (String validSkill : VALID_SKILLS) {
+                if (validSkill.equalsIgnoreCase(skill.trim())) {
+                    matchedSkill = validSkill;
+                    break;
+                }
+            }
+            if (matchedSkill == null) {
+                throw new IllegalArgumentException("Invalid rescue skill: " + skill);
+            }
+            if (!validatedSkills.contains(matchedSkill)) {
+                validatedSkills.add(matchedSkill);
+            }
+        }
+        return validatedSkills;
+    }
+
 
 }
