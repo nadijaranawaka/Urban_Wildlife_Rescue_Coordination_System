@@ -111,8 +111,18 @@ public class RescueTeam {
     }
 
     public TeamStatus getAvailability() {
+        if (currentWorkload >= maxIncidents) {
+            return TeamStatus.UNAVAILABLE;
+        }
         return availability;
     }
+
+    public TeamStatus getStoredAvailability() {
+        return availability;
+    }
+
+
+
 
     public int getMaxIncidents() {
         return maxIncidents;
@@ -177,9 +187,7 @@ public class RescueTeam {
 
     public void setCurrentWorkload(int currentWorkload) {
         if (currentWorkload < 0 || currentWorkload > maxIncidents) {
-            throw new IllegalArgumentException(
-                    "Current workload must be between zero and maximum capacity."
-            );
+            throw new IllegalArgumentException("Invalid team workload.");
         }
         this.currentWorkload = currentWorkload;
     }
@@ -191,17 +199,15 @@ public class RescueTeam {
                 " | Animals: " + animalCategories +
                 " | Skills: " + rescueSkills +
                 " | Equipment: " + equipment +
-                " | Status: " + availability +
+                " | Status: " + getAvailability() +
                 " | Workload: " + currentWorkload + "/" + maxIncidents;
     }
 
     // Check if the team is available
     public boolean isAvailable() {
-        if (availability == TeamStatus.AVAILABLE && currentWorkload < maxIncidents) {
-            return true;
-        }
-        return false;
+        return getAvailability() == TeamStatus.AVAILABLE;
     }
+
 
     // Validate the skills list
     private List<String> validateSkills(List<String> skills) {

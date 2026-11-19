@@ -1,4 +1,5 @@
 import console.ConsoleMenu;
+import enums.IncidentStatus;
 import model.RescueIncident;
 import model.RescueTeam;
 import service.IncidentService;
@@ -43,6 +44,27 @@ public class Main {
                         incidentFileHandler.loadIncidents(
                                 incidentPath, teamService.getAllTeams());
                 incidentService.loadIncidents(loadedIncidents);
+                for (RescueTeam team : teamService.getAllTeams()) {
+                    int workload = 0;
+
+                    for (RescueIncident incident : incidentService.getAllIncidents()) {
+                        if (incident.getAssignedTeam() != null
+                                && incident.getAssignedTeam().getTeamId().equals(team.getTeamId())
+                                && (incident.getStatus() == IncidentStatus.ASSIGNED
+                                || incident.getStatus() == IncidentStatus.IN_PROGRESS)) {
+                            workload++;
+                        }
+                    }
+
+                    if (workload > team.getMaxIncidents()) {
+                        throw new IllegalStateException(
+                                "Team " + team.getTeamId() + " exceeds maximum capacity."
+                        );
+                    }
+
+                    team.setCurrentWorkload(workload);
+                }
+
             }
             System.out.println("Welcome to the Wildlife Rescue Coordination System!");
             ConsoleMenu menu = new ConsoleMenu(incidentService,teamService,assignmentService,incidentFileHandler,teamFileHandler);

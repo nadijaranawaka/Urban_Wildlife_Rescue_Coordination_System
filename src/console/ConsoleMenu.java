@@ -278,6 +278,26 @@ public class ConsoleMenu {
         System.out.println("\n--- Update Incident Status ---");
 
         try {
+            System.out.println("\n===== INCIDENTS AVAILABLE FOR STATUS UPDATE =====");
+            boolean found = false;
+            for (RescueIncident incident : incidentService.getAllIncidents()) {
+                if (incident.getStatus() == IncidentStatus.ASSIGNED ||
+                        incident.getStatus() == IncidentStatus.IN_PROGRESS) {
+
+                    System.out.println(
+                            incident.getIncidentId() + " | " +
+                                    incident.getStatus() + " | " +
+                                    incident.getAnimalType() + " | " +
+                                    incident.getLocation() + " | " +
+                                    incident.getAssignedTeam().getTeamId()
+                    );
+                    found = true;
+                }
+            }
+            if (!found) {
+                System.out.println("No incidents available for status updates.");
+                return;
+            }
             System.out.print("Enter Incident ID: ");
             String incidentId = scanner.nextLine().trim().toUpperCase();
 

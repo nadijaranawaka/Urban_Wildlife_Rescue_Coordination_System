@@ -45,7 +45,7 @@ public class RescueTeamFileHandler {
                         escapeCSV(animalCategories),
                         escapeCSV(skills),
                         escapeCSV(equipment),
-                        escapeCSV(team.getAvailability().toString()),
+                        escapeCSV(team.getStoredAvailability().toString()),
                         String.valueOf(team.getMaxIncidents()),
                         String.valueOf(team.getCurrentWorkload())
                 );

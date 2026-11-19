@@ -1,3 +1,3 @@
 TeamID,Members,AnimalCategories,RescueSkills,Equipment,Availability,MaxIncidents,CurrentWorkload
-"TEAM001","Kasun|Nimal|Tharindhu","BIRD|REPTILE","Animal Extraction|Climbing","Animal Carrier|Climbing Equipment","AVAILABLE",2,0
-"TEAM002","Anuhas|Nadun","BIRD|REPTILE","Animal First Aid|Animal Handling|Animal Care","Animal Carrier|First Aid Kit|Protective Gloves","AVAILABLE",2,0
+"TEAM001","Kasun|Nimal|Tharindhu","BIRD|REPTILE","Animal Extraction|Climbing","Animal Carrier|Climbing Equipment","AVAILABLE",2,1
+"TEAM002","Anuhas|Nadun","BIRD|REPTILE","Animal First Aid|Animal Handling|Animal Care","Animal Carrier|First Aid Kit|Protective Gloves","AVAILABLE",2,2
