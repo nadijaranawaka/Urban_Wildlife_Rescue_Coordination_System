@@ -18,6 +18,14 @@ public class RescueTeam {
     private TeamStatus availability;
     private int maxIncidents;
     private int currentWorkload;
+    private static final List<String> VALID_EQUIPMENT = List.of(
+            "Animal Carrier",
+            "Climbing Equipment",
+            "Water Rescue Equipment",
+            "Protective Gloves",
+            "Rescue Net",
+            "First Aid Kit"
+    );
     private static final Set<String> VALID_SKILLS = Set.of(
             "Animal First Aid",
             "Animal Extraction",
@@ -75,7 +83,7 @@ public class RescueTeam {
         this.teamMembers = new ArrayList<>(teamMembers);
         this.animalCategories = new ArrayList<>(animalCategories);
         this.rescueSkills = validateSkills(rescueSkills);
-        this.equipment = new ArrayList<>(equipment);
+        this.equipment = validateEquipment(equipment);
         this.availability = availability;
         this.maxIncidents = maxIncidents;
         this.currentWorkload = currentWorkload;
@@ -143,12 +151,7 @@ public class RescueTeam {
     }
 
     public void setEquipment(List<String> equipment) {
-        if (equipment == null) {
-            throw new IllegalArgumentException(
-                    "Equipment list cannot be null."
-            );
-        }
-        this.equipment = new ArrayList<>(equipment);
+        this.equipment = validateEquipment(equipment);
     }
 
     public void setAvailability(TeamStatus availability) {
@@ -226,6 +229,34 @@ public class RescueTeam {
         }
         return validatedSkills;
     }
+    private List<String> validateEquipment(List<String> equipment) {
+        if (equipment == null) {
+            throw new IllegalArgumentException("Equipment list cannot be null.");
+        }
+
+        List<String> validated = new ArrayList<>();
+
+        for (String item : equipment) {
+            boolean found = false;
+
+            for (String allowed : VALID_EQUIPMENT) {
+                if (item != null && allowed.equalsIgnoreCase(item.trim())) {
+                    if (!validated.contains(allowed)) {
+                        validated.add(allowed);
+                    }
+                    found = true;
+                    break;
+                }
+            }
+
+            if (!found) {
+                throw new IllegalArgumentException("Invalid equipment: " + item);
+            }
+        }
+
+        return validated;
+    }
+
 
 
 }

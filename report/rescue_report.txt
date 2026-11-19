@@ -1,0 +1,31 @@
+========== WILDLIFE RESCUE REPORT ==========
+Total Incidents: 1
+Completed Incidents: 1
+Pending Incidents: 0
+Active Incidents: 0
+
+========== COMPLETED INCIDENTS ==========
+
+========== RESCUE INCIDENT ==========
+Incident ID        : INC001
+Animal Type        : REPTILE
+Condition           : TRAPPED
+Location            : Gampaha
+Animal Count        : 3
+Immediate Danger    : true
+Environmental Risk  : HIGH
+Special Requirements: [Climbing Equipment]
+Reporter Contact    : 0771231234
+Priority            : CRITICAL
+Status              : COMPLETED
+Assigned Team       : TEAM001
+=====================================
+
+========== PENDING INCIDENTS ==========
+No incidents found.
+
+========== ASSIGNED INCIDENTS ==========
+No incidents found.
+
+========== IN PROGRESS INCIDENTS ==========
+No incidents found.

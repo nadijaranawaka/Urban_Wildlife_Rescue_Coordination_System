@@ -1,2 +1,6 @@
 IncidentID,AnimalType,Condition,Location,AnimalCount,ImmediateDanger,EnvironmentRisk,Priority,Status,AssignedTeam,SpecialRequirements,ReporterContact
 "INC001","REPTILE","TRAPPED","Gampaha",3,true,"HIGH","CRITICAL","COMPLETED","TEAM001","Climbing Equipment","0771231234"
+"INC002","BIRD","INJURED","kandy",3,false,"MEDIUM","HIGH","PENDING_ASSIGNMENT","","first aid kit","0779690521"
+"INC003","BIRD","TRAPPED","kandy",9,false,"HIGH","CRITICAL","PENDING_ASSIGNMENT","","Animal Carrier|Climbing Equipment","0731231221"
+"INC004","BIRD","INJURED","Colombo",2,true,"HIGH","CRITICAL","PENDING_ASSIGNMENT","","Animal Carrier|First Aid Kit","0771234567"
+"INC005","REPTILE","ABANDONED","Nuwara Eliya",1,false,"LOW","LOW","PENDING_ASSIGNMENT","","Water Rescue Equipment|Protective Gloves","0775196168"
