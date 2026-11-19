@@ -9,8 +9,10 @@ import service.AssignmentService;
 import storage.IncidentFileHandler;
 import storage.RescueTeamFileHandler;
 
+
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Scanner;
 
@@ -200,6 +202,29 @@ public class ConsoleMenu {
     private void assignTeam() {
         System.out.println("\n--- Find and Assign Rescue Team ---");
 
+        List<RescueIncident> pendingIncidents = new ArrayList<>();
+        for (RescueIncident incident : incidentService.getAllIncidents()) {
+            if (incident.getStatus() == IncidentStatus.PENDING_ASSIGNMENT) {
+                pendingIncidents.add(incident);
+            }
+        }
+        pendingIncidents.sort(
+                Comparator.comparingInt(incident ->
+                        incident.getPriority().ordinal())
+        );
+        if (pendingIncidents.isEmpty()) {
+            System.out.println("No pending incidents available.");
+            return;
+        }
+        System.out.println("\n===== PENDING INCIDENTS (BY PRIORITY) =====");
+        for (RescueIncident incident : pendingIncidents) {
+            System.out.println(
+                    incident.getIncidentId() + " | " +
+                            incident.getPriority() + " | " +
+                            incident.getAnimalType() + " | " +
+                            incident.getLocation()
+            );
+        }
         try {
             System.out.print("Enter Incident ID: ");
             String incidentId = scanner.nextLine().trim().toUpperCase();
