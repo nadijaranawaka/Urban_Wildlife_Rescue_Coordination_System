@@ -12,7 +12,7 @@ public class AssignmentService {
 
     private final IncidentService incidentService;
     private final RescueTeamService teamService;
-    private final SkillAssessment skillAssessment = new SkillAssessment();
+    private final AssessmentService<List<String>> skillAssessment = new SkillAssessment();
 
     public AssignmentService(
             IncidentService incidentService,
@@ -61,8 +61,7 @@ public class AssignmentService {
             throw new IllegalArgumentException(
                     "Incident and rescue team cannot be null.");
         }
-        List<String> requiredSkills =
-                skillAssessment.determineRequiredSkills(incident);
+        List<String> requiredSkills = skillAssessment.assess(incident);
 
         return team.getRescueSkills().containsAll(requiredSkills);
     }

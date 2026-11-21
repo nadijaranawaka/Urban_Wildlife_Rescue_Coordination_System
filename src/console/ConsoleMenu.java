@@ -44,7 +44,7 @@ public class ConsoleMenu {
 
 
     public void start() {
-        int choice;
+        int choice = 0;
         do {
             System.out.println("\n===== MAIN MENU =====");
             System.out.println("1. Report Incident");
@@ -60,7 +60,7 @@ public class ConsoleMenu {
                 choice = Integer.parseInt(scanner.nextLine());
             } catch (NumberFormatException e) {
                 System.out.println("Invalid input. Please enter a number.");
-                choice = 0;
+                continue;
             }
             switch (choice) {
                 case 1:
@@ -307,7 +307,11 @@ public class ConsoleMenu {
                 System.out.println("Incident not found.");
                 return;
             }
-
+            if (incident.getStatus() != IncidentStatus.ASSIGNED &&
+                    incident.getStatus() != IncidentStatus.IN_PROGRESS) {
+                System.out.println("This incident is not eligible for a status update.");
+                return;
+            }
             System.out.println("Current Status: " + incident.getStatus());
 
             IncidentStatus newStatus = inputValidator.readEnum("New Status (IN_PROGRESS/COMPLETED): ", IncidentStatus.class);

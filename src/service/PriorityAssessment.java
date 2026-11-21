@@ -3,7 +3,7 @@ package service;
 import model.RescueIncident;
 import enums.Priority;
 
-public class PriorityAssessment {
+public class PriorityAssessment extends AssessmentService<Priority> {
     public int calculateScore(RescueIncident incident){
         int score = 0;
 
@@ -64,7 +64,6 @@ public class PriorityAssessment {
         return score;
     }
 
-
     // classify priority base on score and danger
     public Priority classifyPriority(int score,boolean immediateDanger){
 
@@ -92,5 +91,10 @@ public class PriorityAssessment {
     public Priority assessPriority(RescueIncident incident) {
         int score = calculateScore(incident);
         return classifyPriority(score, incident.isImmediateDanger());
+    }
+    @Override
+    public Priority assess(RescueIncident incident) {
+        validateIncident(incident);
+        return assessPriority(incident);
     }
 }

@@ -12,7 +12,7 @@ public class IncidentService {
 
     // Stores all incidents managed by this service.
     private List<RescueIncident> incidents = new ArrayList<>();
-    private PriorityAssessment priorityAssessment = new PriorityAssessment();
+    private final AssessmentService<enums.Priority> priorityAssessment = new PriorityAssessment();
 
     // Keeps track of the next number used when generating incident IDs.
     private int nextIncidentNumber = 1;
@@ -82,7 +82,7 @@ public class IncidentService {
                 specialRequirements,
                 reporterContact
         );
-        incident.setPriority(priorityAssessment.assessPriority(incident));
+        incident.setPriority(priorityAssessment.assess(incident));
         reportIncident(incident);
         return incident;
     }
