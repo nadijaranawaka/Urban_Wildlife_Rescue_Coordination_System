@@ -19,7 +19,7 @@ public class IncidentService {
 
     // Adds a new incident to the system after checking that it is valid
     // and that its ID has not already been used.
-    public void reportIncident(RescueIncident incident) {
+    public synchronized void reportIncident(RescueIncident incident) {
         if (incident == null) {
             throw new IllegalArgumentException("Incident cannot be null.");
         }
@@ -32,10 +32,17 @@ public class IncidentService {
         }
 
         incidents.add(incident);
+        String id = incident.getIncidentId();
+        if (id.matches("INC\\d+")) {
+            int number = Integer.parseInt(id.substring(3));
+            if (number >= nextIncidentNumber) {
+                nextIncidentNumber = number + 1;
+            }
+        }
     }
 
     // Searches for an incident using its ID.
-    public RescueIncident findIncidentById(String incidentId) {
+    public synchronized RescueIncident findIncidentById(String incidentId) {
 
         if (incidentId == null || incidentId.isBlank()) {
             throw new IllegalArgumentException("Incident ID cannot be empty.");
@@ -52,7 +59,7 @@ public class IncidentService {
     }
 
     // Generates a unique-looking incident ID using an increasing number.
-    private String generateIncidentId() {
+    private synchronized String generateIncidentId() {
         String incidentId = String.format("INC%03d", nextIncidentNumber);
         nextIncidentNumber++;
         return incidentId;
@@ -88,16 +95,16 @@ public class IncidentService {
     }
 
     // Returns the total number of incidents currently stored.
-    public int getIncidentCount() {
+    public  synchronized int getIncidentCount() {
         return incidents.size();
     }
 
     // Returns a copy of the list containing all incidents.
-    public List<RescueIncident> getAllIncidents() {
+    public synchronized List<RescueIncident> getAllIncidents() {
         return new ArrayList<>(incidents);
     }
 
-    public void loadIncidents(List<RescueIncident> loadedIncidents) {
+    public synchronized void loadIncidents(List<RescueIncident> loadedIncidents) {
 
         for (RescueIncident incident : loadedIncidents) {
 

@@ -2,6 +2,7 @@ import console.ConsoleMenu;
 import enums.IncidentStatus;
 import model.RescueIncident;
 import model.RescueTeam;
+import service.ConcurrentProcessingService;
 import service.IncidentService;
 import service.RescueTeamService;
 import service.AssignmentService;
@@ -40,10 +41,10 @@ public class Main {
 
             File incidentFile = new File(incidentPath);
             if (incidentFile.exists()) {
-                List<RescueIncident> loadedIncidents =
-                        incidentFileHandler.loadIncidents(
-                                incidentPath, teamService.getAllTeams());
-                incidentService.loadIncidents(loadedIncidents);
+                List<RescueIncident> loadedIncidents = incidentFileHandler.loadIncidents(incidentPath, teamService.getAllTeams());
+                ConcurrentProcessingService processor = new ConcurrentProcessingService(assignmentService, incidentService);
+                List<RescueIncident> processedIncidents = processor.processIncidents(loadedIncidents);
+                processor.registerIncidentsConcurrently(processedIncidents);
                 for (RescueTeam team : teamService.getAllTeams()) {
                     int workload = 0;
 

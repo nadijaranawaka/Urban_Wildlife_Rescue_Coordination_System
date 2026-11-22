@@ -8,6 +8,7 @@ import service.RescueTeamService;
 import service.AssignmentService;
 import storage.IncidentFileHandler;
 import storage.RescueTeamFileHandler;
+import service.ConcurrentProcessingService;
 
 
 import java.io.IOException;
@@ -216,15 +217,9 @@ public class ConsoleMenu {
             System.out.println("No pending incidents available.");
             return;
         }
-        System.out.println("\n===== PENDING INCIDENTS (BY PRIORITY) =====");
-        for (RescueIncident incident : pendingIncidents) {
-            System.out.println(
-                    incident.getIncidentId() + " | " +
-                            incident.getPriority() + " | " +
-                            incident.getAnimalType() + " | " +
-                            incident.getLocation()
-            );
-        }
+        ConcurrentProcessingService processor = new ConcurrentProcessingService(assignmentService, incidentService);
+
+        List<List<RescueTeam>> searchResults = processor.searchTeamsConcurrently(pendingIncidents);
         try {
             System.out.print("Enter Incident ID: ");
             String incidentId = scanner.nextLine().trim().toUpperCase();
@@ -241,8 +236,8 @@ public class ConsoleMenu {
                 return;
             }
 
-            List<RescueTeam> suitableTeams =
-                    assignmentService.findSuitableTeams(incident);
+            int index = pendingIncidents.indexOf(incident);
+            List<RescueTeam> suitableTeams = searchResults.get(index);
 
             if (suitableTeams.isEmpty()) {
                 System.out.println("No suitable rescue teams available.");
@@ -359,12 +354,5 @@ public class ConsoleMenu {
             return false;
         }
     }
-
-
-
-
-
-
-
 
 }
