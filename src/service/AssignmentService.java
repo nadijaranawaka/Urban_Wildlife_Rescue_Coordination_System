@@ -14,9 +14,7 @@ public class AssignmentService {
     private final RescueTeamService teamService;
     private final AssessmentService<List<String>> skillAssessment = new SkillAssessment();
 
-    public AssignmentService(
-            IncidentService incidentService,
-            RescueTeamService teamService) {
+    public AssignmentService(IncidentService incidentService,RescueTeamService teamService) {
 
         if (incidentService == null || teamService == null) {
             throw new IllegalArgumentException(
@@ -26,9 +24,7 @@ public class AssignmentService {
         this.incidentService = incidentService;
         this.teamService = teamService;
     }
-    public boolean isAnimalCompatible(
-            RescueIncident incident,
-            RescueTeam team) {
+    public boolean isAnimalCompatible(RescueIncident incident,RescueTeam team) {
         if (incident == null || team == null) {
             throw new IllegalArgumentException(
                     "Incident and rescue team cannot be null.");
@@ -54,9 +50,7 @@ public class AssignmentService {
         }
         return true;
     }
-    public boolean hasRequiredSkills(
-            RescueIncident incident,
-            RescueTeam team) {
+    public boolean hasRequiredSkills(RescueIncident incident,RescueTeam team) {
         if (incident == null || team == null) {
             throw new IllegalArgumentException(
                     "Incident and rescue team cannot be null.");
@@ -73,9 +67,7 @@ public class AssignmentService {
 
         return team.isAvailable();
     }
-    public boolean isTeamSuitable(
-            RescueIncident incident,
-            RescueTeam team) {
+    public boolean isTeamSuitable(RescueIncident incident,RescueTeam team) {
 
         if (incident == null || team == null) {
             throw new IllegalArgumentException(
@@ -87,22 +79,23 @@ public class AssignmentService {
                 && hasRequiredEquipment(incident, team)
                 && hasRequiredSkills(incident, team);
     }
+    public boolean isSameLocation(RescueIncident incident, RescueTeam team) {
+        return incident.getLocation().trim()
+                .equalsIgnoreCase(team.getOperatingArea().trim());
+    }
     public List<RescueTeam> findSuitableTeams(RescueIncident incident) {
-
         if (incident == null) {
             throw new IllegalArgumentException("Incident cannot be null.");
         }
 
         List<RescueTeam> suitableTeams = new ArrayList<>();
-
         for (RescueTeam team : teamService.getAllTeams()) {
-
             if (isTeamSuitable(incident, team)) {
                 suitableTeams.add(team);
             }
         }
         suitableTeams.sort(
-                Comparator.comparingInt(RescueTeam::getCurrentWorkload)
+                Comparator.comparing((RescueTeam team) -> !isSameLocation(incident, team)).thenComparingInt(RescueTeam::getCurrentWorkload)
         );
         return suitableTeams;
     }
@@ -129,9 +122,7 @@ public class AssignmentService {
         team.setCurrentWorkload(team.getCurrentWorkload() + 1);
 
     }
-    public synchronized void updateIncidentStatus(
-            String incidentId,
-            IncidentStatus newStatus) {
+    public synchronized void updateIncidentStatus(String incidentId,IncidentStatus newStatus) {
 
         RescueIncident incident =
                 incidentService.findIncidentById(incidentId);

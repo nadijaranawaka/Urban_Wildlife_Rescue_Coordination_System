@@ -18,6 +18,7 @@ public class RescueTeam {
     private TeamStatus availability;
     private int maxIncidents;
     private int currentWorkload;
+    private String operatingArea;
     private static final List<String> VALID_EQUIPMENT = List.of(
             "Animal Carrier",
             "Climbing Equipment",
@@ -46,7 +47,9 @@ public class RescueTeam {
             List<String> equipment,
             TeamStatus availability,
             int maxIncidents,
-            int currentWorkload
+            int currentWorkload,
+            String operatingArea
+
     ){
         // team must have a team ID and cannot have maxIncident capacity less than 0
         if (teamId == null || teamId.isBlank()) {
@@ -87,6 +90,7 @@ public class RescueTeam {
         this.availability = availability;
         this.maxIncidents = maxIncidents;
         this.currentWorkload = currentWorkload;
+        setOperatingArea(operatingArea);
     }
 
     // Getters
@@ -130,6 +134,9 @@ public class RescueTeam {
 
     public int getCurrentWorkload() {
         return currentWorkload;
+    }
+    public String getOperatingArea() {
+        return operatingArea;
     }
 
     // Setters
@@ -192,6 +199,13 @@ public class RescueTeam {
         this.currentWorkload = currentWorkload;
     }
 
+    public void setOperatingArea(String operatingArea) {
+        if (operatingArea == null || operatingArea.isBlank()) {
+            throw new IllegalArgumentException("Team operating area cannot be empty.");
+        }
+        this.operatingArea = operatingArea.trim();
+    }
+
     @Override
     public String toString() {
         return "Team ID: " + teamId +
@@ -199,6 +213,7 @@ public class RescueTeam {
                 " | Animals: " + animalCategories +
                 " | Skills: " + rescueSkills +
                 " | Equipment: " + equipment +
+                " | Operating Area: " + operatingArea +
                 " | Status: " + getAvailability() +
                 " | Workload: " + currentWorkload + "/" + maxIncidents;
     }

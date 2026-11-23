@@ -1,3 +1,5 @@
-TeamID,Members,AnimalCategories,RescueSkills,Equipment,Availability,MaxIncidents,CurrentWorkload
-"TEAM001","Kasun|Nimal|Tharindhu","BIRD|REPTILE","Animal Extraction|Climbing","Animal Carrier|Climbing Equipment","AVAILABLE",2,1
-"TEAM002","Anuhas|Nadun","BIRD|REPTILE","Animal First Aid|Animal Handling|Animal Care","Animal Carrier|First Aid Kit|Protective Gloves","AVAILABLE",2,1
+TeamID,Members,AnimalCategories,RescueSkills,Equipment,Availability,MaxIncidents,CurrentWorkload,OperatingArea
+"TEAM001","Kasun|Nimal|Tharindhu","BIRD|REPTILE","Animal Extraction|Climbing","Animal Carrier|Climbing Equipment","AVAILABLE",2,1,"Colombo"
+"TEAM002","Anuhas|Nadun","BIRD|REPTILE","Animal First Aid|Animal Handling|Animal Care","Animal Carrier|First Aid Kit|Protective Gloves","AVAILABLE",2,1,"Kandy"
+"TEAM003","Sam|David|Tom","REPTILE","Animal Extraction|Swimming","Water Rescue Equipment|Protective Gloves","AVAILABLE",3,0,"Colombo"
+"TEAM004","Charles|Bob","REPTILE","Animal First Aid|Animal Handling|Animal Care","Protective Gloves","AVAILABLE",2,0,"Gampaha"

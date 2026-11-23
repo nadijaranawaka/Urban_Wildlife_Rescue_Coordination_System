@@ -28,7 +28,7 @@ public class RescueTeamFileHandler {
 
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(file))) {
             writer.write(
-                    "TeamID,Members,AnimalCategories,RescueSkills,Equipment,Availability,MaxIncidents,CurrentWorkload"
+                    "TeamID,Members,AnimalCategories,RescueSkills,Equipment,Availability,MaxIncidents,CurrentWorkload,OperatingArea"
             );
             writer.newLine();
             for (RescueTeam team : teams) {
@@ -47,7 +47,9 @@ public class RescueTeamFileHandler {
                         escapeCSV(equipment),
                         escapeCSV(team.getStoredAvailability().toString()),
                         String.valueOf(team.getMaxIncidents()),
-                        String.valueOf(team.getCurrentWorkload())
+                        String.valueOf(team.getCurrentWorkload()),
+                        escapeCSV(team.getOperatingArea())
+
                 );
                 writer.write(row);
                 writer.newLine();
@@ -67,7 +69,7 @@ public class RescueTeamFileHandler {
                      new BufferedReader(new FileReader(filePath))) {
             String header = reader.readLine();
             String expectedHeader =
-                    "TeamID,Members,AnimalCategories,RescueSkills,Equipment,Availability,MaxIncidents,CurrentWorkload";
+                    "TeamID,Members,AnimalCategories,RescueSkills,Equipment,Availability,MaxIncidents,CurrentWorkload,OperatingArea";
             if (!expectedHeader.equals(header)) {
                 throw new IOException("Invalid rescue team CSV header.");
             }
@@ -79,10 +81,8 @@ public class RescueTeamFileHandler {
                 List<String> values = parseCSVLine(line);
                 validateCSVRow(values);
 
-                if (values.size() != 8) {
-                    throw new IOException(
-                            "Invalid team CSV row. Expected 8 columns, found "
-                                    + values.size()
+                if (values.size() != 9) {
+                    throw new IOException("Invalid team CSV row. Expected 9 columns, found " + values.size()
                     );
                 }
 
@@ -97,6 +97,7 @@ public class RescueTeamFileHandler {
                 TeamStatus availability = TeamStatus.valueOf(values.get(5));
                 int maxIncidents = Integer.parseInt(values.get(6));
                 int currentWorkload = Integer.parseInt(values.get(7));
+                String operatingArea = values.get(8);
 
                 RescueTeam team = new RescueTeam(
                         teamId,
@@ -106,7 +107,8 @@ public class RescueTeamFileHandler {
                         equipment,
                         availability,
                         maxIncidents,
-                        currentWorkload
+                        currentWorkload,
+                        operatingArea
                 );
                 teams.add(team);
             }
@@ -143,8 +145,11 @@ public class RescueTeamFileHandler {
     }
     private void validateCSVRow(List<String> values) throws IOException {
 
-        if (values.size() != 8) {
+        if (values.size() != 9) {
             throw new IOException("Invalid rescue team CSV column count.");
+        }
+        if (values.get(8).isBlank()) {
+            throw new IOException("Missing operating area for team: " + values.get(0));
         }
 
         String teamId = values.get(0);

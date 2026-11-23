@@ -38,7 +38,8 @@ public class RescueTeamService {
             List<String> equipment,
             TeamStatus availability,
             int maxIncidents,
-            int currentWorkload
+            int currentWorkload,
+            String operatingArea
     ) {
 
         RescueTeam team = new RescueTeam(
@@ -49,7 +50,8 @@ public class RescueTeamService {
                 equipment,
                 availability,
                 maxIncidents,
-                currentWorkload
+                currentWorkload,
+                operatingArea
         );
 
         registerRescueTeam(team);

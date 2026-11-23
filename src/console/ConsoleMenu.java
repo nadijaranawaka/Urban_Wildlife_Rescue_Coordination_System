@@ -176,21 +176,14 @@ public class ConsoleMenu {
             }
 
             List<String> members = inputValidator.readTeamMembers();
-
             List<AnimalType> categories = inputValidator.readAnimalCategories();
-
             List<String> skills = inputValidator.readSkills();
-
             List<String> equipment = inputValidator.readRequirements("Team Equipment (comma-separated, or NONE): ");
-
+            String operatingArea = inputValidator.readRequiredText("Operating Area (e.g., Colombo): ");
             TeamStatus availability = inputValidator.readEnum("Availability (AVAILABLE/UNAVAILABLE): ", TeamStatus.class);
-
             int maxIncidents = inputValidator.readPositiveInt("Maximum Incidents: ");
 
-            RescueTeam newTeam = teamService.createRescueTeam(
-                    teamId, members, categories, skills, equipment,
-                    availability, maxIncidents, 0
-            );
+            RescueTeam newTeam = teamService.createRescueTeam(teamId, members, categories, skills, equipment,availability, maxIncidents, 0, operatingArea);
 
             System.out.println("\nRescue team registered successfully!");
             System.out.println(newTeam);
