@@ -82,10 +82,10 @@ public class AssignmentService {
                     "Incident and rescue team cannot be null.");
         }
 
-        return isAnimalCompatible(incident, team)
+        return isTeamAvailable(team)
+                && isAnimalCompatible(incident, team)
                 && hasRequiredEquipment(incident, team)
-                && hasRequiredSkills(incident, team)
-                && isTeamAvailable(team);
+                && hasRequiredSkills(incident, team);
     }
     public List<RescueTeam> findSuitableTeams(RescueIncident incident) {
 

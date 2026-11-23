@@ -19,15 +19,11 @@ public class ConcurrentProcessingService {
     private record SearchResult(String threadName, List<RescueTeam> teams) {}
 
 
-    public ConcurrentProcessingService(
-            AssignmentService assignmentService,
-            IncidentService incidentService) {
+    public ConcurrentProcessingService(AssignmentService assignmentService, IncidentService incidentService) {
 
         this.assignmentService = assignmentService;
         this.incidentService = incidentService;
     }
-
-
     public List<RescueIncident> processIncidents( List<RescueIncident> incidents) {
         ExecutorService executor = Executors.newFixedThreadPool(3);
         List<Future<RescueIncident>> tasks = new ArrayList<>();
@@ -58,7 +54,21 @@ public class ConcurrentProcessingService {
         }
     }
     public void registerIncidentsConcurrently(List<RescueIncident> incidents) {
-
+        for (int i = 0; i < incidents.size(); i++) {
+            String id = incidents.get(i).getIncidentId();
+            if (incidentService.findIncidentById(id) != null) {
+                throw new IllegalArgumentException(
+                        "Incident already registered: " + id
+                );
+            }
+            for (int j = i + 1; j < incidents.size(); j++) {
+                if (id.equals(incidents.get(j).getIncidentId())) {
+                    throw new IllegalArgumentException(
+                            "Duplicate incident ID: " + id
+                    );
+                }
+            }
+        }
         ExecutorService executor = Executors.newFixedThreadPool(3);
         List<Future<?>> tasks = new ArrayList<>();
         try {
@@ -83,8 +93,10 @@ public class ConcurrentProcessingService {
             throw new RuntimeException("Registration interrupted.", e);
 
         } catch (ExecutionException e) {
-            throw new RuntimeException("Registration failed.", e.getCause());
-
+            throw new IllegalStateException(
+                    "Registration failed: " + e.getCause().getMessage(),
+                    e.getCause()
+            );
         } finally {
             executor.shutdown();
         }

@@ -1,3 +1,4 @@
+
 import console.ConsoleMenu;
 import enums.IncidentStatus;
 import model.RescueIncident;
@@ -30,53 +31,63 @@ public class Main {
         // CSV file paths
         String incidentPath = "data/incidents.csv";
         String teamPath = "data/teams.csv";
+
         System.out.println("=== Wildlife Rescue Coordination System ===");
 
         try {
             File teamFile = new File(teamPath);
-            if (teamFile.exists()) {
-                List<RescueTeam> loadedTeams = teamFileHandler.loadTeams(teamPath);
-                teamService.loadTeams(loadedTeams);
+            File incidentFile = new File(incidentPath);
+
+            if (!teamFile.exists()) {
+                throw new IOException("Rescue team CSV file not found: " + teamPath);
             }
 
-            File incidentFile = new File(incidentPath);
-            if (incidentFile.exists()) {
-                List<RescueIncident> loadedIncidents = incidentFileHandler.loadIncidents(incidentPath, teamService.getAllTeams());
-                ConcurrentProcessingService processor = new ConcurrentProcessingService(assignmentService, incidentService);
-                List<RescueIncident> processedIncidents = processor.processIncidents(loadedIncidents);
-                processor.registerIncidentsConcurrently(processedIncidents);
-                for (RescueTeam team : teamService.getAllTeams()) {
-                    int workload = 0;
+            if (!incidentFile.exists()) {
+                throw new IOException("Incident CSV file not found: " + incidentPath);
+            }
 
-                    for (RescueIncident incident : incidentService.getAllIncidents()) {
-                        if (incident.getAssignedTeam() != null
-                                && incident.getAssignedTeam().getTeamId().equals(team.getTeamId())
-                                && (incident.getStatus() == IncidentStatus.ASSIGNED
-                                || incident.getStatus() == IncidentStatus.IN_PROGRESS)) {
-                            workload++;
-                        }
+            // Load rescue teams
+            List<RescueTeam> loadedTeams = teamFileHandler.loadTeams(teamPath);
+            teamService.loadTeams(loadedTeams);
+
+            // Load incidents
+            List<RescueIncident> loadedIncidents = incidentFileHandler.loadIncidents(incidentPath, teamService.getAllTeams());
+
+            // Process and register incidents concurrently
+            ConcurrentProcessingService processor = new ConcurrentProcessingService(assignmentService, incidentService);
+            List<RescueIncident> processedIncidents = processor.processIncidents(loadedIncidents);
+            processor.registerIncidentsConcurrently(processedIncidents);
+
+            // Recalculate team workloads
+            for (RescueTeam team : teamService.getAllTeams()) {
+                int workload = 0;
+
+                for (RescueIncident incident : incidentService.getAllIncidents()) {
+                    if (incident.getAssignedTeam() != null
+                            && incident.getAssignedTeam().getTeamId().equals(team.getTeamId())
+                            && (incident.getStatus() == IncidentStatus.ASSIGNED
+                            || incident.getStatus() == IncidentStatus.IN_PROGRESS)) {
+                        workload++;
                     }
-
-                    if (workload > team.getMaxIncidents()) {
-                        throw new IllegalStateException(
-                                "Team " + team.getTeamId() + " exceeds maximum capacity."
-                        );
-                    }
-
-                    team.setCurrentWorkload(workload);
                 }
 
+                if (workload > team.getMaxIncidents()) {
+                    throw new IllegalStateException(
+                            "Team " + team.getTeamId() + " exceeds maximum capacity."
+                    );
+                }
+
+                team.setCurrentWorkload(workload);
             }
+
             System.out.println("Welcome to the Wildlife Rescue Coordination System!");
-            ConsoleMenu menu = new ConsoleMenu(incidentService,teamService,assignmentService,incidentFileHandler,teamFileHandler);
+
+            ConsoleMenu menu = new ConsoleMenu( incidentService, teamService, assignmentService, incidentFileHandler, teamFileHandler);
             menu.start();
 
-        } catch (IOException | IllegalArgumentException | IllegalStateException e) {
+        } catch (IOException | RuntimeException e) {
             System.out.println("Startup Error: " + e.getMessage());
             System.out.println("Application stopped to protect saved data.");
-            return;
-
         }
-
     }
 }
