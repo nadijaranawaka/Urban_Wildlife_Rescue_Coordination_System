@@ -1,8 +1,8 @@
 ========== WILDLIFE RESCUE REPORT ==========
-Total Incidents: 6
-Completed Incidents: 1
-Pending Incidents: 2
-Active Incidents: 3
+Total Incidents: 8
+Completed Incidents: 5
+Pending Incidents: 1
+Active Incidents: 2
 
 ========== COMPLETED INCIDENTS ==========
 
@@ -19,6 +19,66 @@ Reporter Contact    : 0771231234
 Priority            : CRITICAL
 Status              : COMPLETED
 Assigned Team       : TEAM001
+=====================================
+
+========== RESCUE INCIDENT ==========
+Incident ID        : INC002
+Animal Type        : BIRD
+Condition           : INJURED
+Location            : kandy
+Animal Count        : 3
+Immediate Danger    : false
+Environmental Risk  : MEDIUM
+Special Requirements: [first aid kit]
+Reporter Contact    : 0779690521
+Priority            : HIGH
+Status              : COMPLETED
+Assigned Team       : TEAM002
+=====================================
+
+========== RESCUE INCIDENT ==========
+Incident ID        : INC006
+Animal Type        : REPTILE
+Condition           : INJURED
+Location            : GAMPAHA
+Animal Count        : 1
+Immediate Danger    : true
+Environmental Risk  : HIGH
+Special Requirements: [Protective Gloves]
+Reporter Contact    : 0771231231
+Priority            : CRITICAL
+Status              : COMPLETED
+Assigned Team       : TEAM002
+=====================================
+
+========== RESCUE INCIDENT ==========
+Incident ID        : INC007
+Animal Type        : BIRD
+Condition           : TRAPPED
+Location            : colombo
+Animal Count        : 2
+Immediate Danger    : false
+Environmental Risk  : MEDIUM
+Special Requirements: [Climbing Equipment]
+Reporter Contact    : 0771231234
+Priority            : HIGH
+Status              : COMPLETED
+Assigned Team       : TEAM001
+=====================================
+
+========== RESCUE INCIDENT ==========
+Incident ID        : INC008
+Animal Type        : BIRD
+Condition           : INJURED
+Location            : Colombo
+Animal Count        : 1
+Immediate Danger    : false
+Environmental Risk  : LOW
+Special Requirements: [First Aid Kit]
+Reporter Contact    : 0771231234
+Priority            : MEDIUM
+Status              : COMPLETED
+Assigned Team       : TEAM002
 =====================================
 
 ========== PENDING INCIDENTS ==========
@@ -38,52 +98,7 @@ Status              : PENDING_ASSIGNMENT
 Assigned Team       : None
 =====================================
 
-========== RESCUE INCIDENT ==========
-Incident ID        : INC006
-Animal Type        : REPTILE
-Condition           : INJURED
-Location            : GAMPAHA
-Animal Count        : 1
-Immediate Danger    : true
-Environmental Risk  : HIGH
-Special Requirements: [Protective Gloves]
-Reporter Contact    : 0771231231
-Priority            : CRITICAL
-Status              : PENDING_ASSIGNMENT
-Assigned Team       : None
-=====================================
-
 ========== ASSIGNED INCIDENTS ==========
-
-========== RESCUE INCIDENT ==========
-Incident ID        : INC002
-Animal Type        : BIRD
-Condition           : INJURED
-Location            : kandy
-Animal Count        : 3
-Immediate Danger    : false
-Environmental Risk  : MEDIUM
-Special Requirements: [first aid kit]
-Reporter Contact    : 0779690521
-Priority            : HIGH
-Status              : ASSIGNED
-Assigned Team       : TEAM002
-=====================================
-
-========== RESCUE INCIDENT ==========
-Incident ID        : INC003
-Animal Type        : BIRD
-Condition           : TRAPPED
-Location            : kandy
-Animal Count        : 9
-Immediate Danger    : false
-Environmental Risk  : HIGH
-Special Requirements: [Animal Carrier, Climbing Equipment]
-Reporter Contact    : 0731231221
-Priority            : CRITICAL
-Status              : ASSIGNED
-Assigned Team       : TEAM001
-=====================================
 
 ========== RESCUE INCIDENT ==========
 Incident ID        : INC004
@@ -101,4 +116,18 @@ Assigned Team       : TEAM002
 =====================================
 
 ========== IN PROGRESS INCIDENTS ==========
-No incidents found.
+
+========== RESCUE INCIDENT ==========
+Incident ID        : INC003
+Animal Type        : BIRD
+Condition           : TRAPPED
+Location            : kandy
+Animal Count        : 9
+Immediate Danger    : false
+Environmental Risk  : HIGH
+Special Requirements: [Animal Carrier, Climbing Equipment]
+Reporter Contact    : 0731231221
+Priority            : CRITICAL
+Status              : IN_PROGRESS
+Assigned Team       : TEAM001
+=====================================

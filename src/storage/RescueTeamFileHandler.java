@@ -93,7 +93,7 @@ public class RescueTeamFileHandler {
                     animalCategories.add(AnimalType.valueOf(animal));
                 }
                 List<String> skills = List.of(values.get(3).split("\\|"));
-                List<String> equipment = List.of(values.get(4).split("\\|"));
+                List<String> equipment = values.get(4).isBlank() ? new ArrayList<>() : List.of(values.get(4).split("\\|"));
                 TeamStatus availability = TeamStatus.valueOf(values.get(5));
                 int maxIncidents = Integer.parseInt(values.get(6));
                 int currentWorkload = Integer.parseInt(values.get(7));
@@ -160,7 +160,9 @@ public class RescueTeamFileHandler {
 
         // Validate list fields
         for (int column : new int[]{1, 2, 3, 4}) {
-
+            if (column == 4 && values.get(column).isBlank()) {
+                continue;
+            }
             if (values.get(column).isBlank()) {
                 throw new IOException(
                         "Missing team information for: " + teamId
@@ -189,7 +191,12 @@ public class RescueTeamFileHandler {
 
         // Validate availability
         try {
-            TeamStatus.valueOf(values.get(5));
+            TeamStatus availability = TeamStatus.valueOf(values.get(5));
+            if (availability == TeamStatus.ASSIGNED) {
+                throw new IllegalArgumentException(
+                        "Assigned status is determined automatically.");
+            }
+
         } catch (IllegalArgumentException e) {
             throw new IOException(
                     "Invalid availability for team: " + teamId, e

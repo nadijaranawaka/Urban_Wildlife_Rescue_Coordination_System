@@ -180,7 +180,18 @@ public class ConsoleMenu {
             List<String> skills = inputValidator.readSkills();
             List<String> equipment = inputValidator.readRequirements("Team Equipment (comma-separated, or NONE): ");
             String operatingArea = inputValidator.readRequiredText("Operating Area (e.g., Colombo): ");
-            TeamStatus availability = inputValidator.readEnum("Availability (AVAILABLE/UNAVAILABLE): ", TeamStatus.class);
+            TeamStatus availability;
+            while (true) {
+                availability = inputValidator.readEnum(
+                        "Availability (AVAILABLE/UNAVAILABLE): ",
+                        TeamStatus.class
+                );
+                if (availability == TeamStatus.ASSIGNED) {
+                    System.out.println("Assigned status is determined automatically.");
+                } else {
+                    break;
+                }
+            }
             int maxIncidents = inputValidator.readPositiveInt("Maximum Incidents: ");
 
             RescueTeam newTeam = teamService.createRescueTeam(teamId, members, categories, skills, equipment,availability, maxIncidents, 0, operatingArea);

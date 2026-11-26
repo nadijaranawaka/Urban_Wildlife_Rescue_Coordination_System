@@ -87,7 +87,7 @@ public class RescueTeam {
         this.animalCategories = new ArrayList<>(animalCategories);
         this.rescueSkills = validateSkills(rescueSkills);
         this.equipment = validateEquipment(equipment);
-        this.availability = availability;
+        setAvailability(availability);
         this.maxIncidents = maxIncidents;
         this.currentWorkload = currentWorkload;
         setOperatingArea(operatingArea);
@@ -97,41 +97,34 @@ public class RescueTeam {
     public String getTeamId() {
         return teamId;
     }
-
     public List<String> getTeamMembers() {
         return new ArrayList<>(teamMembers);
     }
-
     public List<AnimalType> getAnimalCategories() {
         return new ArrayList<>(animalCategories);
     }
-
     public List<String> getRescueSkills() {
         return new ArrayList<>(rescueSkills);
     }
-
     public List<String> getEquipment() {
         return new ArrayList<>(equipment);
     }
-
     public TeamStatus getAvailability() {
-        if (currentWorkload >= maxIncidents) {
+        if (availability == TeamStatus.UNAVAILABLE
+                || currentWorkload >= maxIncidents) {
             return TeamStatus.UNAVAILABLE;
         }
-        return availability;
+        if (currentWorkload > 0) {
+            return TeamStatus.ASSIGNED;
+        }
+        return TeamStatus.AVAILABLE;
     }
-
     public TeamStatus getStoredAvailability() {
         return availability;
     }
-
-
-
-
     public int getMaxIncidents() {
         return maxIncidents;
     }
-
     public int getCurrentWorkload() {
         return currentWorkload;
     }
@@ -148,7 +141,6 @@ public class RescueTeam {
         }
         this.teamMembers = new ArrayList<>(teamMembers);
     }
-
     public void setAnimalCategories(List<AnimalType> animalCategories) {
         if (animalCategories == null || animalCategories.isEmpty()) {
             throw new IllegalArgumentException(
@@ -157,7 +149,6 @@ public class RescueTeam {
         }
         this.animalCategories = new ArrayList<>(animalCategories);
     }
-
     public void setRescueSkills(List<String> rescueSkills) {
         if (rescueSkills == null || rescueSkills.isEmpty()) {
             throw new IllegalArgumentException(
@@ -166,18 +157,23 @@ public class RescueTeam {
         }
         this.rescueSkills = validateSkills(rescueSkills);
     }
-
     public void setEquipment(List<String> equipment) {
         this.equipment = validateEquipment(equipment);
     }
-
     public void setAvailability(TeamStatus availability) {
         if (availability == null) {
-            throw new IllegalArgumentException("Team availability cannot be null.");
+            throw new IllegalArgumentException(
+                    "Team availability cannot be null."
+            );
         }
+        if (availability == TeamStatus.ASSIGNED) {
+            throw new IllegalArgumentException(
+                    "Assigned status is determined automatically."
+            );
+        }
+
         this.availability = availability;
     }
-
     public void setMaxIncidents(int maxIncidents) {
         if (maxIncidents <= 0) {
             throw new IllegalArgumentException(
@@ -191,14 +187,12 @@ public class RescueTeam {
         }
         this.maxIncidents = maxIncidents;
     }
-
     public void setCurrentWorkload(int currentWorkload) {
         if (currentWorkload < 0 || currentWorkload > maxIncidents) {
             throw new IllegalArgumentException("Invalid team workload.");
         }
         this.currentWorkload = currentWorkload;
     }
-
     public void setOperatingArea(String operatingArea) {
         if (operatingArea == null || operatingArea.isBlank()) {
             throw new IllegalArgumentException("Team operating area cannot be empty.");
@@ -220,7 +214,7 @@ public class RescueTeam {
 
     // Check if the team is available
     public boolean isAvailable() {
-        return getAvailability() == TeamStatus.AVAILABLE;
+        return getAvailability() != TeamStatus.UNAVAILABLE;
     }
 
 

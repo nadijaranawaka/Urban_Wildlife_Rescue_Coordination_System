@@ -7,9 +7,7 @@ public class PriorityAssessment extends AssessmentService<Priority> {
     public int calculateScore(RescueIncident incident){
         int score = 0;
 
-        if (incident == null) {
-            throw new IllegalArgumentException("Incident cannot be null.");
-        }
+        validateIncident(incident);
 
         // Assess animal condition
         switch (incident.getCondition()) {

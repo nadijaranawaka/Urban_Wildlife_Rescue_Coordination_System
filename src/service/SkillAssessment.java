@@ -7,9 +7,7 @@ import java.util.List;
 public class SkillAssessment extends AssessmentService<List<String>> {
 
     public List<String> determineRequiredSkills(RescueIncident incident) {
-        if (incident == null) {
-            throw new IllegalArgumentException("Incident cannot be null.");
-        }
+        validateIncident(incident);
         List<String> requiredSkills = new ArrayList<>();
         switch (incident.getCondition()) {
             case INJURED:
