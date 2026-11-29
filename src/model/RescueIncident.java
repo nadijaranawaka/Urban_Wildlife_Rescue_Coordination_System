@@ -125,20 +125,12 @@ public class RescueIncident {
     // Returns the incident details in a readable format
     @Override
     public String toString() {
-        return "\n========== RESCUE INCIDENT ==========\n" +
-                "Incident ID        : " + incidentId + "\n" +
-                "Animal Type        : " + animalType + "\n" +
-                "Condition           : " + condition + "\n" +
-                "Location            : " + location + "\n" +
-                "Animal Count        : " + animalCount + "\n" +
-                "Immediate Danger    : " + immediateDanger + "\n" +
-                "Environmental Risk  : " + environmentRisk + "\n" +
-                "Special Requirements: " + specialRequirements + "\n" +
-                "Reporter Contact    : " + reporterContact + "\n" +
-                "Priority            : " + priority + "\n" +
-                "Status              : " + status + "\n" +
-                "Assigned Team       : " + (assignedTeam == null ? "None" : assignedTeam.getTeamId()) + "\n" +
-                "=====================================";
+        return "\n--- " + incidentId + " | " + priority + " | " + status +
+                " | Team: " + (assignedTeam == null ? "None" : assignedTeam.getTeamId()) + " ---\n" +
+                "Animal: " + animalType + " | Condition: " + condition +
+                " | Count: " + animalCount + " | Location: " + location + "\n" +
+                "Danger: " + immediateDanger + " | Risk: " + environmentRisk +
+                " | Equipment: " + specialRequirements + " | Contact: " + reporterContact + "\n";
     }
 
     // Setters allow selected incident details to be corrected when needed

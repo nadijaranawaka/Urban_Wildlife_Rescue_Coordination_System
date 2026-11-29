@@ -102,7 +102,7 @@ public class ConsoleMenu {
             System.out.println("No incidents found.");
         } else {
             for (RescueIncident incident : incidentService.getAllIncidents()) {
-                System.out.println(incident);
+                System.out.print(incident);
             }
         }
     }
@@ -133,7 +133,15 @@ public class ConsoleMenu {
 
             EnvironmentRisk environmentRisk = inputValidator.readEnum("Environmental Risk (LOW/MEDIUM/HIGH): ", EnvironmentRisk.class);
 
-            List<String> requirements = inputValidator.readRequirements("Special Requirements (comma-separated, or NONE): ");
+            List<String> requirements = inputValidator.readRequirements("Available Equipment:\n" +
+                    "- Animal Carrier\n" +
+                    "- Climbing Equipment\n" +
+                    "- Water Rescue Equipment\n" +
+                    "- Protective Gloves\n" +
+                    "- Rescue Net\n" +
+                    "- First Aid Kit\n" +
+                    "\n" +
+                    "Special Requirements **Required Rescue Equipment** (comma-separated, or NONE):");
 
             String contact = inputValidator.readContactNumber();
 

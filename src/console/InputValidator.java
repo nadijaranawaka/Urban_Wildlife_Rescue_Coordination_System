@@ -117,10 +117,9 @@ public class InputValidator {
             if (valid) {
                 return requirements;
             }
-            System.out.println("Invalid requirement. Choose from: " + validRequirements);
+            System.out.println("Invalid requirement. Choose from below: ");
         }
     }
-
     public List<String> readSkills() {
         List<String> validSkills = List.of(
                 "Animal First Aid",

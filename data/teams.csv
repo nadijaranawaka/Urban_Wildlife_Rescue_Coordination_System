@@ -4,3 +4,4 @@ TeamID,Members,AnimalCategories,RescueSkills,Equipment,Availability,MaxIncidents
 "TEAM003","Sam|David|Tom","REPTILE","Animal Extraction|Swimming","Water Rescue Equipment|Protective Gloves","AVAILABLE",3,0,"Colombo"
 "TEAM004","Charles|Bob","REPTILE","Animal First Aid|Animal Handling|Animal Care","Protective Gloves","AVAILABLE",2,0,"Gampaha"
 "TEAM005","John|Alex","BIRD","Animal Care","","AVAILABLE",2,0,"Colombo"
+"TEAM006","Lamet|Mark","BIRD","Animal First Aid","First Aid Kit","AVAILABLE",3,0,"Colombo"
