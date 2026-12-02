@@ -1,11 +1,12 @@
 package model;
 
+import console.InputValidator;
 import enums.*;
 import java.util.List;
 
 public class RescueIncident {
 
-    // Stores the main details of a reported wildlife incident
+    // Main incident details
     private String incidentId;
     private AnimalType animalType;
     private IncidentCondition condition;
@@ -16,12 +17,11 @@ public class RescueIncident {
     private List<String> specialRequirements;
     private String reporterContact;
 
-    // These are set when the incident is created and updated by the system later
+    // Details managed by the system
     private Priority priority;
     private IncidentStatus status;
     private RescueTeam assignedTeam;
 
-    // Creates an incident using the details provided by the reporter
     public RescueIncident(
             String incidentId,
             AnimalType animalType,
@@ -33,41 +33,21 @@ public class RescueIncident {
             List<String> specialRequirements,
             String reporterContact) {
 
-        // Check that the required details are valid before creating the incident
-        if (incidentId == null || incidentId.isBlank()) {
-            throw new IllegalArgumentException("Incident ID cannot be empty.");
-        }
+        // Validate details using shared validation methods
+        this.incidentId = InputValidator.validateRequiredText(incidentId);
+        this.location = InputValidator.validateDistrict(location);
 
-        if (location == null || location.isBlank()) {
-            throw new IllegalArgumentException("Location cannot be empty.");
-        }
+        setAnimalType(animalType);
+        setCondition(condition);
+        setAnimalCount(animalCount);
+        setImmediateDanger(immediateDanger);
+        setSpecialRequirements(specialRequirements);
+        setReporterContact(reporterContact);
 
-        if (animalCount <= 0) {
-            throw new IllegalArgumentException("Animal count must be greater than zero.");
-        }
-        if (animalType == null) {
-            throw new IllegalArgumentException("Animal type cannot be empty.");
-        }
+        this.environmentRisk = InputValidator.validateNotNull(
+                environmentRisk, "Environmental risk cannot be null."
+        );
 
-        if (condition == null) {
-            throw new IllegalArgumentException("Incident condition cannot be empty.");
-        }
-        if (environmentRisk == null) {
-            throw new IllegalArgumentException(
-                    "Environmental risk cannot be null."
-            );
-        }
-
-        // Store the details passed into the constructor
-        this.incidentId = incidentId;
-        this.animalType = animalType;
-        this.condition = condition;
-        this.location = location;
-        this.animalCount = animalCount;
-        this.immediateDanger = immediateDanger;
-        this.environmentRisk = environmentRisk;
-        this.specialRequirements = specialRequirements;
-        this.reporterContact = reporterContact;
         this.priority = Priority.MEDIUM;
         this.status = IncidentStatus.PENDING_ASSIGNMENT;
         this.assignedTeam = null;
@@ -99,7 +79,7 @@ public class RescueIncident {
     }
 
     public List<String> getSpecialRequirements() {
-        return specialRequirements;
+        return List.copyOf(specialRequirements);
     }
 
     public String getReporterContact() {
@@ -113,16 +93,67 @@ public class RescueIncident {
     public IncidentStatus getStatus() {
         return status;
     }
+
     public EnvironmentRisk getEnvironmentRisk() {
         return environmentRisk;
     }
 
-    // Returns the team assigned to this incident
     public RescueTeam getAssignedTeam() {
         return assignedTeam;
     }
 
-    // Returns the incident details in a readable format
+    // Setters reuse the shared validation methods
+    public void setAnimalType(AnimalType animalType) {
+        this.animalType = InputValidator.validateNotNull(
+                animalType, "Animal type cannot be empty."
+        );
+    }
+
+    public void setCondition(IncidentCondition condition) {
+        this.condition = InputValidator.validateNotNull(
+                condition, "Incident condition cannot be empty."
+        );
+    }
+
+    public void setAnimalCount(int animalCount) {
+        this.animalCount = InputValidator.validatePositiveInt(animalCount);
+    }
+
+    public void setImmediateDanger(boolean immediateDanger) {
+        this.immediateDanger = immediateDanger;
+    }
+
+    public void setSpecialRequirements(List<String> specialRequirements) {
+        this.specialRequirements = InputValidator.validateRequirements(
+                specialRequirements
+        );
+    }
+
+    public void setReporterContact(String reporterContact) {
+        this.reporterContact = InputValidator.validateContactNumber(
+                reporterContact
+        );
+    }
+
+    public void setPriority(Priority priority) {
+        this.priority = InputValidator.validateNotNull(
+                priority, "Priority cannot be null."
+        );
+    }
+
+    public void setAssignedTeam(RescueTeam assignedTeam) {
+        this.assignedTeam = InputValidator.validateNotNull(
+                assignedTeam, "Assigned team cannot be null."
+        );
+    }
+
+    public void setStatus(IncidentStatus status) {
+        this.status = InputValidator.validateNotNull(
+                status, "Incident status cannot be null."
+        );
+    }
+
+    // Display incident details in a readable format
     @Override
     public String toString() {
         return "\n--- " + incidentId + " | " + priority + " | " + status +
@@ -131,61 +162,5 @@ public class RescueIncident {
                 " | Count: " + animalCount + " | Location: " + location + "\n" +
                 "Danger: " + immediateDanger + " | Risk: " + environmentRisk +
                 " | Equipment: " + specialRequirements + " | Contact: " + reporterContact + "\n";
-    }
-
-    // Setters allow selected incident details to be corrected when needed
-    public void setAnimalType(AnimalType animalType) {
-        if (animalType == null) {
-            throw new IllegalArgumentException("Animal type cannot be empty.");
-        }
-        this.animalType = animalType;
-    }
-
-    public void setCondition(IncidentCondition condition) {
-        if (condition == null) {
-            throw new IllegalArgumentException("Incident condition cannot be empty.");
-        }
-        this.condition = condition;
-    }
-
-    public void setAnimalCount(int animalCount) {
-        if (animalCount <= 0) {
-            throw new IllegalArgumentException("Animal count must be greater than zero.");
-        }
-        this.animalCount = animalCount;
-    }
-    public void setImmediateDanger(boolean immediateDanger) {
-        this.immediateDanger = immediateDanger;
-    }
-
-    public void setSpecialRequirements(List<String> specialRequirements) {
-        if (specialRequirements == null) {
-            throw new IllegalArgumentException("Special requirements cannot be null.");
-        }
-        this.specialRequirements = specialRequirements;
-    }
-
-    public void setReporterContact(String reporterContact) {
-        if (reporterContact == null || reporterContact.isBlank()) {
-            throw new IllegalArgumentException("Reporter contact cannot be empty.");
-        }
-        this.reporterContact = reporterContact;
-    }
-    public void setPriority(Priority priority) {
-        this.priority = priority;
-    }
-    public void setAssignedTeam(RescueTeam assignedTeam) {
-        if (assignedTeam == null) {
-            throw new IllegalArgumentException("Assigned team cannot be null.");
-        }
-
-        this.assignedTeam = assignedTeam;
-    }
-    public void setStatus(IncidentStatus status) {
-        if (status == null) {
-            throw new IllegalArgumentException("Incident status cannot be null.");
-        }
-
-        this.status = status;
     }
 }

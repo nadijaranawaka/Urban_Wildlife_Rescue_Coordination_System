@@ -1,0 +1,60 @@
+Dec 02, 2026 12:17:59 PM Main main
+INFO: Application started.
+Dec 02, 2026 12:17:59 PM storage.RescueTeamFileHandler loadTeams
+INFO: Rescue teams loaded successfully. Total: 7
+Dec 02, 2026 12:17:59 PM service.RescueTeamService registerRescueTeam
+INFO: Rescue team registered: TEAM001
+Dec 02, 2026 12:17:59 PM service.RescueTeamService registerRescueTeam
+INFO: Rescue team registered: TEAM002
+Dec 02, 2026 12:17:59 PM service.RescueTeamService registerRescueTeam
+INFO: Rescue team registered: TEAM003
+Dec 02, 2026 12:17:59 PM service.RescueTeamService registerRescueTeam
+INFO: Rescue team registered: TEAM004
+Dec 02, 2026 12:17:59 PM service.RescueTeamService registerRescueTeam
+INFO: Rescue team registered: TEAM005
+Dec 02, 2026 12:17:59 PM service.RescueTeamService registerRescueTeam
+INFO: Rescue team registered: TEAM006
+Dec 02, 2026 12:17:59 PM service.RescueTeamService registerRescueTeam
+INFO: Rescue team registered: TEAM008
+Dec 02, 2026 12:17:59 PM storage.IncidentFileHandler loadIncidents
+INFO: Incidents loaded successfully. Total: 13
+Dec 02, 2026 12:17:59 PM service.ConcurrentProcessingService processIncidents
+INFO: Concurrent priority assessment started.
+Dec 02, 2026 12:17:59 PM service.ConcurrentProcessingService processIncidents
+INFO: Concurrent priority assessment completed.
+Dec 02, 2026 12:17:59 PM service.ConcurrentProcessingService registerIncidentsConcurrently
+INFO: Concurrent incident registration started.
+Dec 02, 2026 12:17:59 PM service.IncidentService reportIncident
+INFO: Incident registered: INC001 | Priority: CRITICAL
+Dec 02, 2026 12:17:59 PM service.IncidentService reportIncident
+INFO: Incident registered: INC003 | Priority: CRITICAL
+Dec 02, 2026 12:17:59 PM service.IncidentService reportIncident
+INFO: Incident registered: INC002 | Priority: HIGH
+Dec 02, 2026 12:17:59 PM service.IncidentService reportIncident
+INFO: Incident registered: INC004 | Priority: CRITICAL
+Dec 02, 2026 12:17:59 PM service.IncidentService reportIncident
+INFO: Incident registered: INC005 | Priority: LOW
+Dec 02, 2026 12:17:59 PM service.IncidentService reportIncident
+INFO: Incident registered: INC006 | Priority: CRITICAL
+Dec 02, 2026 12:17:59 PM service.IncidentService reportIncident
+INFO: Incident registered: INC007 | Priority: HIGH
+Dec 02, 2026 12:17:59 PM service.IncidentService reportIncident
+INFO: Incident registered: INC008 | Priority: MEDIUM
+Dec 02, 2026 12:17:59 PM service.IncidentService reportIncident
+INFO: Incident registered: INC009 | Priority: MEDIUM
+Dec 02, 2026 12:17:59 PM service.IncidentService reportIncident
+INFO: Incident registered: INC010 | Priority: HIGH
+Dec 02, 2026 12:17:59 PM service.IncidentService reportIncident
+INFO: Incident registered: INC011 | Priority: LOW
+Dec 02, 2026 12:17:59 PM service.IncidentService reportIncident
+INFO: Incident registered: INC012 | Priority: HIGH
+Dec 02, 2026 12:17:59 PM service.IncidentService reportIncident
+INFO: Incident registered: INC013 | Priority: CRITICAL
+Dec 02, 2026 12:17:59 PM service.ConcurrentProcessingService registerIncidentsConcurrently
+INFO: Concurrent incident registration completed.
+Dec 02, 2026 12:30:32 PM storage.IncidentFileHandler saveIncidents
+INFO: Incidents saved successfully. Total: 13
+Dec 02, 2026 12:30:32 PM storage.RescueTeamFileHandler saveTeams
+INFO: Rescue teams saved successfully. Total: 7
+Dec 02, 2026 12:30:32 PM Main main
+INFO: Application closed successfully.

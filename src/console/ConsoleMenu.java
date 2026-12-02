@@ -16,12 +16,14 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Scanner;
+import java.util.logging.Logger;
 
 public class ConsoleMenu {
     private final Scanner scanner = new Scanner(System.in);
     private final InputValidator inputValidator = new InputValidator(scanner);
     private final IncidentFileHandler incidentFileHandler;
     private final RescueTeamFileHandler teamFileHandler;
+    private static final Logger logger = Logger.getLogger(ConsoleMenu.class.getName());
 
     private final String incidentPath = "data/incidents.csv";
     private final String teamPath = "data/teams.csv";
@@ -125,7 +127,7 @@ public class ConsoleMenu {
 
             IncidentCondition condition = inputValidator.readEnum("Condition (INJURED/TRAPPED/DISPLACED/ABANDONED): ", IncidentCondition.class);
 
-            String location = inputValidator.readRequiredText("Location: ");
+            String location = inputValidator.readDistrict("Location (District): ");
 
             int animalCount = inputValidator.readPositiveInt("Number of Animals: ");
 
@@ -152,6 +154,7 @@ public class ConsoleMenu {
             System.out.println("\nIncident reported successfully!");
             System.out.println(newIncident);
         } catch (IllegalArgumentException e) {
+            logger.warning("Incident reporting failed: " + e.getMessage());
             System.out.println("Invalid incident details: " + e.getMessage());
         }
     }
@@ -161,33 +164,12 @@ public class ConsoleMenu {
 
         try {
 
-            String teamId;
-            while (true) {
-                teamId = inputValidator.readRequiredText("Team ID: ");
-                if (!teamId.matches("(?i)TEAM[0-9]{3}")) {
-                    System.out.println("Invalid Team ID. Use format TEAM001.");
-                    continue;
-                }
-
-                teamId = teamId.toUpperCase();
-                boolean exists = false;
-                for (RescueTeam team : teamService.getAllTeams()) {
-                    if (team.getTeamId().equalsIgnoreCase(teamId)) {
-                        exists = true;
-                        break;
-                    }
-                }
-                if (!exists) {
-                    break;
-                }
-                System.out.println("Team ID already exists. Please enter a different ID.");
-            }
-
+            String teamId = inputValidator.readTeamId("Team ID: ");
             List<String> members = inputValidator.readTeamMembers();
             List<AnimalType> categories = inputValidator.readAnimalCategories();
             List<String> skills = inputValidator.readSkills();
             List<String> equipment = inputValidator.readRequirements("Team Equipment (comma-separated, or NONE): ");
-            String operatingArea = inputValidator.readRequiredText("Operating Area (e.g., Colombo): ");
+            String operatingArea = inputValidator.readDistrict("Operating Area (District): ");
             TeamStatus availability;
             while (true) {
                 availability = inputValidator.readEnum(
@@ -208,6 +190,7 @@ public class ConsoleMenu {
             System.out.println(newTeam);
 
         } catch (IllegalArgumentException | IllegalStateException e) {
+            logger.warning("Team registration failed: " + e.getMessage());
             System.out.println("Registration failed: " + e.getMessage());
         }
     }
@@ -277,6 +260,7 @@ public class ConsoleMenu {
             System.out.println(incident);
 
         } catch (IllegalArgumentException | IllegalStateException e) {
+            logger.warning("Team assignment failed: " + e.getMessage());
             System.out.println("Assignment failed: " + e.getMessage());
         }
     }
@@ -329,6 +313,7 @@ public class ConsoleMenu {
             System.out.println(incident);
 
         } catch (IllegalArgumentException | IllegalStateException e) {
+            logger.warning("Status update failed: " + e.getMessage());
             System.out.println("Status update failed: " + e.getMessage());
         }
     }
@@ -346,6 +331,7 @@ public class ConsoleMenu {
             System.out.println("Report generated successfully!");
 
         } catch (IOException | IllegalArgumentException e) {
+            logger.severe("Report generation failed: " + e.getMessage());
             System.out.println("Report generation failed: " + e.getMessage());
         }
     }
@@ -362,6 +348,7 @@ public class ConsoleMenu {
             return true;
 
         } catch (IOException e) {
+            logger.severe("Data saving failed: " + e.getMessage());
             System.out.println("Save failed: " + e.getMessage());
             return false;
         }

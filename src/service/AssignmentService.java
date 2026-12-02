@@ -7,12 +7,14 @@ import model.RescueTeam;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.logging.Logger;
 
 public class AssignmentService {
 
     private final IncidentService incidentService;
     private final RescueTeamService teamService;
     private final AssessmentService<List<String>> skillAssessment = new SkillAssessment();
+    private static final Logger logger = Logger.getLogger(AssignmentService.class.getName());
 
     public AssignmentService(IncidentService incidentService,RescueTeamService teamService) {
 
@@ -120,6 +122,7 @@ public class AssignmentService {
         incident.setAssignedTeam(team);
         incident.setStatus(IncidentStatus.ASSIGNED);
         team.setCurrentWorkload(team.getCurrentWorkload() + 1);
+        logger.info("Team " + team.getTeamId() + " assigned to incident " + incident.getIncidentId());
 
     }
     public synchronized void updateIncidentStatus(String incidentId,IncidentStatus newStatus) {
@@ -167,6 +170,7 @@ public class AssignmentService {
         }
 
         incident.setStatus(newStatus);
+        logger.info("Incident " + incident.getIncidentId() + " status updated to " + incident.getStatus());
     }
 
 }

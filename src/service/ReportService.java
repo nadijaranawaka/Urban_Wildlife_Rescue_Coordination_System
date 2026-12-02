@@ -8,9 +8,10 @@ import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.List;
+import java.util.logging.Logger;
 
 public class ReportService {
-
+    private static final Logger logger = Logger.getLogger(ReportService.class.getName());
     public void generateReport(List<RescueIncident> incidents, String filePath)
             throws IOException {
 
@@ -56,6 +57,7 @@ public class ReportService {
             writeSection(writer, incidents, IncidentStatus.ASSIGNED, "ASSIGNED INCIDENTS");
             writeSection(writer, incidents, IncidentStatus.IN_PROGRESS, "IN PROGRESS INCIDENTS");
         }
+        logger.info("Rescue report generated successfully.");
     }
 
     private void writeSection(BufferedWriter writer, List<RescueIncident> incidents,

@@ -1,23 +1,28 @@
 package storage;
 
+import console.InputValidator;
 import enums.AnimalType;
 import enums.TeamStatus;
 import model.RescueTeam;
 
-import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileWriter;
-import java.util.List;
-import java.io.IOException;
-import java.io.BufferedReader;
-import java.io.FileReader;
+import java.io.*;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.logging.Logger;
 
 public class RescueTeamFileHandler {
 
-    public void saveTeams(List<RescueTeam> teams, String filePath) throws IOException {
-        File file = new File(filePath);
+    private static final Logger logger =
+            Logger.getLogger(RescueTeamFileHandler.class.getName());
 
+    private static final String CSV_HEADER =
+            "TeamID,Members,AnimalCategories,RescueSkills,Equipment,Availability,MaxIncidents,CurrentWorkload,OperatingArea";
+
+    // Save rescue teams to the CSV file
+    public void saveTeams(List<RescueTeam> teams, String filePath)
+            throws IOException {
+
+        File file = new File(filePath);
         File parentFolder = file.getParentFile();
 
         if (parentFolder != null && !parentFolder.exists()) {
@@ -27,18 +32,24 @@ public class RescueTeamFileHandler {
         }
 
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(file))) {
-            writer.write(
-                    "TeamID,Members,AnimalCategories,RescueSkills,Equipment,Availability,MaxIncidents,CurrentWorkload,OperatingArea"
-            );
+
+            writer.write(CSV_HEADER);
             writer.newLine();
+
             for (RescueTeam team : teams) {
+
                 String members = String.join("|", team.getTeamMembers());
-                String animalCategories = team.getAnimalCategories()
-                        .stream()
-                        .map(Enum::name)
-                        .collect(java.util.stream.Collectors.joining("|"));
+
+                List<String> categories = new ArrayList<>();
+
+                for (AnimalType animal : team.getAnimalCategories()) {
+                    categories.add(animal.name());
+                }
+
+                String animalCategories = String.join("|", categories);
                 String skills = String.join("|", team.getRescueSkills());
                 String equipment = String.join("|", team.getEquipment());
+
                 String row = String.join(",",
                         escapeCSV(team.getTeamId()),
                         escapeCSV(members),
@@ -49,176 +60,211 @@ public class RescueTeamFileHandler {
                         String.valueOf(team.getMaxIncidents()),
                         String.valueOf(team.getCurrentWorkload()),
                         escapeCSV(team.getOperatingArea())
-
                 );
+
                 writer.write(row);
                 writer.newLine();
             }
         }
+
+        logger.info("Rescue teams saved successfully. Total: " + teams.size());
     }
+
+    // Load rescue teams from the CSV file
+    public List<RescueTeam> loadTeams(String filePath) throws IOException {
+
+        List<RescueTeam> teams = new ArrayList<>();
+
+        try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
+
+            String header = reader.readLine();
+
+            if (!CSV_HEADER.equals(header)) {
+                throw new IOException("Invalid rescue team CSV header.");
+            }
+
+            String line;
+            int lineNumber = 1;
+
+            while ((line = reader.readLine()) != null) {
+
+                lineNumber++;
+
+                if (line.isBlank()) {
+                    continue;
+                }
+
+                List<String> values = parseCSVLine(line);
+
+                if (values.size() != 9) {
+                    throw new IOException(
+                            "Invalid number of columns at line " + lineNumber
+                    );
+                }
+
+                RescueTeam team = createTeamFromRow(values, lineNumber);
+
+                teams.add(team);
+            }
+        }
+
+        logger.info("Rescue teams loaded successfully. Total: " + teams.size());
+
+        return teams;
+    }
+
+    // Validate CSV values using shared validation methods
+    private RescueTeam createTeamFromRow(
+            List<String> values, int lineNumber) throws IOException {
+
+        String teamId = values.get(0).trim();
+
+        if (teamId.isEmpty()) {
+            throw new IOException(
+                    "Missing team ID at line " + lineNumber
+            );
+        }
+
+        String field = "team ID";
+
+        try {
+
+            teamId = InputValidator.validateTeamId(teamId);
+
+            field = "team members";
+
+            List<String> members = InputValidator.validateTeamMembers(
+                    List.of(values.get(1).split("\\|", -1))
+            );
+
+            field = "animal categories";
+
+            List<AnimalType> animalCategories = new ArrayList<>();
+
+            for (String animal : values.get(2).split("\\|", -1)) {
+                animalCategories.add(
+                        InputValidator.validateEnum(animal, AnimalType.class)
+                );
+            }
+
+            animalCategories =
+                    InputValidator.validateAnimalCategories(animalCategories);
+
+            field = "rescue skills";
+
+            List<String> skills = InputValidator.validateSkills(
+                    List.of(values.get(3).split("\\|", -1))
+            );
+
+            field = "equipment";
+
+            List<String> equipment = new ArrayList<>();
+
+            if (!values.get(4).isBlank()) {
+                equipment = InputValidator.validateRequirements(
+                        List.of(values.get(4).split("\\|", -1))
+                );
+            }
+
+            field = "availability";
+
+            TeamStatus availability = InputValidator.validateEnum(
+                    values.get(5), TeamStatus.class
+            );
+
+            if (availability == TeamStatus.ASSIGNED) {
+                throw new IllegalArgumentException(
+                        "Assigned status is determined automatically."
+                );
+            }
+
+            field = "maximum capacity";
+
+            int maxIncidents = InputValidator.validatePositiveInt(
+                    Integer.parseInt(values.get(6).trim())
+            );
+
+            field = "current workload";
+
+            int currentWorkload = Integer.parseInt(values.get(7).trim());
+
+            field = "district";
+
+            String operatingArea =
+                    InputValidator.validateDistrict(values.get(8));
+
+            field = "workload or capacity";
+
+            // The model validates the relationship between workload and capacity
+            return new RescueTeam(
+                    teamId,
+                    members,
+                    animalCategories,
+                    skills,
+                    equipment,
+                    availability,
+                    maxIncidents,
+                    currentWorkload,
+                    operatingArea
+            );
+
+        } catch (IllegalArgumentException e) {
+
+            throw new IOException(
+                    "Invalid " + field + " for team: " + teamId, e
+            );
+        }
+    }
+
+    // Escape quotation marks when writing CSV values
     private String escapeCSV(String value) {
+
         if (value == null) {
             return "";
         }
 
         return "\"" + value.replace("\"", "\"\"") + "\"";
     }
-    public List<RescueTeam> loadTeams(String filePath) throws IOException {
-        List<RescueTeam> teams = new ArrayList<>();
-        try (BufferedReader reader =
-                     new BufferedReader(new FileReader(filePath))) {
-            String header = reader.readLine();
-            String expectedHeader =
-                    "TeamID,Members,AnimalCategories,RescueSkills,Equipment,Availability,MaxIncidents,CurrentWorkload,OperatingArea";
-            if (!expectedHeader.equals(header)) {
-                throw new IOException("Invalid rescue team CSV header.");
-            }
-            String line;
-            while ((line = reader.readLine()) != null) {
-                if (line.isBlank()) {
-                    continue;
-                }
-                List<String> values = parseCSVLine(line);
-                validateCSVRow(values);
 
-                if (values.size() != 9) {
-                    throw new IOException("Invalid team CSV row. Expected 9 columns, found " + values.size()
-                    );
-                }
-
-                String teamId = values.get(0);
-                List<String> members = List.of(values.get(1).split("\\|"));
-                List<AnimalType> animalCategories = new ArrayList<>();
-                for (String animal : values.get(2).split("\\|")) {
-                    animalCategories.add(AnimalType.valueOf(animal));
-                }
-                List<String> skills = List.of(values.get(3).split("\\|"));
-                List<String> equipment = values.get(4).isBlank() ? new ArrayList<>() : List.of(values.get(4).split("\\|"));
-                TeamStatus availability = TeamStatus.valueOf(values.get(5));
-                int maxIncidents = Integer.parseInt(values.get(6));
-                int currentWorkload = Integer.parseInt(values.get(7));
-                String operatingArea = values.get(8);
-
-                RescueTeam team = new RescueTeam(
-                        teamId,
-                        members,
-                        animalCategories,
-                        skills,
-                        equipment,
-                        availability,
-                        maxIncidents,
-                        currentWorkload,
-                        operatingArea
-                );
-                teams.add(team);
-            }
-        }
-        return teams;
-    }
+    // Separate CSV columns while handling quoted values
     private List<String> parseCSVLine(String line) throws IOException {
+
         List<String> values = new ArrayList<>();
         StringBuilder currentValue = new StringBuilder();
         boolean insideQuotes = false;
+
         for (int i = 0; i < line.length(); i++) {
+
             char c = line.charAt(i);
+
             if (c == '"') {
+
                 if (insideQuotes && i + 1 < line.length()
                         && line.charAt(i + 1) == '"') {
+
                     currentValue.append('"');
                     i++;
+
                 } else {
                     insideQuotes = !insideQuotes;
                 }
+
             } else if (c == ',' && !insideQuotes) {
+
                 values.add(currentValue.toString());
                 currentValue.setLength(0);
+
             } else {
                 currentValue.append(c);
             }
         }
+
         if (insideQuotes) {
             throw new IOException("Unclosed quotation mark in CSV row.");
         }
+
         values.add(currentValue.toString());
 
         return values;
-    }
-    private void validateCSVRow(List<String> values) throws IOException {
-
-        if (values.size() != 9) {
-            throw new IOException("Invalid rescue team CSV column count.");
-        }
-        if (values.get(8).isBlank()) {
-            throw new IOException("Missing operating area for team: " + values.get(0));
-        }
-
-        String teamId = values.get(0);
-
-        if (teamId.isBlank()) {
-            throw new IOException("Team ID cannot be empty.");
-        }
-
-        // Validate list fields
-        for (int column : new int[]{1, 2, 3, 4}) {
-            if (column == 4 && values.get(column).isBlank()) {
-                continue;
-            }
-            if (values.get(column).isBlank()) {
-                throw new IOException(
-                        "Missing team information for: " + teamId
-                );
-            }
-
-            for (String item : values.get(column).split("\\|", -1)) {
-                if (item.isBlank()) {
-                    throw new IOException(
-                            "Invalid list value for team: " + teamId
-                    );
-                }
-            }
-        }
-
-        // Validate animal categories
-        try {
-            for (String animal : values.get(2).split("\\|")) {
-                AnimalType.valueOf(animal);
-            }
-        } catch (IllegalArgumentException e) {
-            throw new IOException(
-                    "Invalid animal category for team: " + teamId, e
-            );
-        }
-
-        // Validate availability
-        try {
-            TeamStatus availability = TeamStatus.valueOf(values.get(5));
-            if (availability == TeamStatus.ASSIGNED) {
-                throw new IllegalArgumentException(
-                        "Assigned status is determined automatically.");
-            }
-
-        } catch (IllegalArgumentException e) {
-            throw new IOException(
-                    "Invalid availability for team: " + teamId, e
-            );
-        }
-
-        // Validate workload and capacity
-        try {
-            int maxIncidents = Integer.parseInt(values.get(6));
-            int workload = Integer.parseInt(values.get(7));
-
-            if (maxIncidents <= 0 || workload < 0 ||
-                    workload > maxIncidents) {
-                throw new IOException(
-                        "Invalid workload or capacity for team: " + teamId
-                );
-            }
-
-        } catch (NumberFormatException e) {
-            throw new IOException(
-                    "Invalid numeric value for team: " + teamId, e
-            );
-        }
     }
 }

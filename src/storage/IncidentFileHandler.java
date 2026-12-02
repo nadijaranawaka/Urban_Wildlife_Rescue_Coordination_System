@@ -1,20 +1,26 @@
-
 package storage;
 
+import console.InputValidator;
 import model.RescueIncident;
-import enums.*;
 import model.RescueTeam;
+import enums.*;
 
 import java.io.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Logger;
 
 public class IncidentFileHandler {
+
+    private static final Logger logger =
+            Logger.getLogger(IncidentFileHandler.class.getName());
 
     private static final String CSV_HEADER =
             "IncidentID,AnimalType,Condition,Location,AnimalCount,ImmediateDanger,EnvironmentRisk,Priority,Status,AssignedTeam,SpecialRequirements,ReporterContact";
 
-    public void saveIncidents(List<RescueIncident> incidents, String filePath) throws IOException {
+    // Save incidents to the CSV file
+    public void saveIncidents(List<RescueIncident> incidents, String filePath)
+            throws IOException {
 
         File file = new File(filePath);
         File parentFolder = file.getParentFile();
@@ -25,8 +31,7 @@ public class IncidentFileHandler {
             }
         }
 
-        try (BufferedWriter writer =
-                     new BufferedWriter(new FileWriter(file))) {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(file))) {
 
             writer.write(CSV_HEADER);
             writer.newLine();
@@ -57,20 +62,17 @@ public class IncidentFileHandler {
                 writer.newLine();
             }
         }
-    }
-    private String escapeCSV(String value) {
-        if (value == null) {
-            return "";
-        }
 
-        return "\"" + value.replace("\"", "\"\"") + "\"";
+        logger.info("Incidents saved successfully. Total: " + incidents.size());
     }
-    public List<RescueIncident> loadIncidents(String filePath,List<RescueTeam> teams) throws IOException {
+
+    // Load incidents from the CSV file
+    public List<RescueIncident> loadIncidents(
+            String filePath, List<RescueTeam> teams) throws IOException {
 
         List<RescueIncident> incidents = new ArrayList<>();
 
-        try (BufferedReader reader =
-                     new BufferedReader(new FileReader(filePath))) {
+        try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
 
             String header = reader.readLine();
 
@@ -82,213 +84,229 @@ public class IncidentFileHandler {
             int lineNumber = 1;
 
             while ((line = reader.readLine()) != null) {
+
                 lineNumber++;
+
                 if (line.isBlank()) {
                     continue;
                 }
+
                 List<String> values = parseCSVLine(line);
 
-                // Validate every column before creating the incident
-                validateCSVRow(values, lineNumber);
-
-                String incidentId = values.get(0);
-                AnimalType animalType = AnimalType.valueOf(values.get(1));
-                IncidentCondition condition =
-                        IncidentCondition.valueOf(values.get(2));
-                String location = values.get(3);
-                int animalCount = Integer.parseInt(values.get(4));
-                boolean immediateDanger =
-                        Boolean.parseBoolean(values.get(5));
-                EnvironmentRisk environmentRisk =
-                        EnvironmentRisk.valueOf(values.get(6));
-                Priority priority = Priority.valueOf(values.get(7));
-                IncidentStatus status =
-                        IncidentStatus.valueOf(values.get(8));
-                String assignedTeamId = values.get(9);
-                String savedRequirements = values.get(10);
-                List<String> specialRequirements;
-
-                if (savedRequirements.isEmpty()) {
-                    specialRequirements = new ArrayList<>();
-                } else {
-                    specialRequirements =
-                            List.of(savedRequirements.split("\\|", -1));
+                if (values.size() != 12) {
+                    throw new IOException(
+                            "Invalid number of columns at line " + lineNumber
+                    );
                 }
-                String reporterContact = values.get(11);
-                RescueIncident incident = new RescueIncident(
-                        incidentId,
-                        animalType,
-                        condition,
-                        location,
-                        animalCount,
-                        immediateDanger,
-                        environmentRisk,
-                        specialRequirements,
-                        reporterContact
+
+                RescueIncident incident = createIncidentFromRow(
+                        values, teams, lineNumber
                 );
 
-                incident.setPriority(priority);
-                incident.setStatus(status);
-
-                if (!assignedTeamId.isEmpty()) {
-                    RescueTeam assignedTeam = null;
-                    for (RescueTeam team : teams) {
-                        if (team.getTeamId().equals(assignedTeamId)) {
-                            assignedTeam = team;
-                            break;
-                        }
-                    }
-                    if (assignedTeam == null) {
-                        throw new IOException(
-                                "Assigned team not found for incident: " + incidentId
-                        );
-                    }
-                    incident.setAssignedTeam(assignedTeam);
-                }
                 incidents.add(incident);
             }
         }
 
+        logger.info("Incidents loaded successfully. Total: " + incidents.size());
+
         return incidents;
     }
-    private void validateCSVRow(List<String> values, int lineNumber) throws IOException {
 
-        if (values.size() != 12) {
-            throw new IOException(
-                    "Invalid number of columns at line " + lineNumber
-            );
-        }
+    // Validate CSV values using shared validation methods
+    private RescueIncident createIncidentFromRow(
+            List<String> values,
+            List<RescueTeam> teams,
+            int lineNumber) throws IOException {
 
-        String incidentId = values.get(0);
+        String incidentId = values.get(0).trim();
 
-        if (incidentId == null || incidentId.isBlank()) {
+        if (incidentId.isEmpty()) {
             throw new IOException(
                     "Missing incident ID at line " + lineNumber
             );
         }
 
-        try {
-            AnimalType.valueOf(values.get(1));
-        } catch (IllegalArgumentException e) {
-            throw new IOException(
-                    "Invalid animal type for incident: " + incidentId, e
-            );
-        }
+        String field = "animal type";
 
         try {
-            IncidentCondition.valueOf(values.get(2));
-        } catch (IllegalArgumentException e) {
-            throw new IOException(
-                    "Invalid condition for incident: " + incidentId, e
+
+            AnimalType animalType = InputValidator.validateEnum(
+                    values.get(1), AnimalType.class
             );
-        }
-        if (values.get(3).isBlank()) {
-            throw new IOException(
-                    "Missing location for incident: " + incidentId
+
+            field = "condition";
+
+            IncidentCondition condition = InputValidator.validateEnum(
+                    values.get(2), IncidentCondition.class
             );
-        }
-        try {
-            int count = Integer.parseInt(values.get(4));
-            if (count <= 0) {
+
+            field = "district";
+
+            String location = InputValidator.validateDistrict(values.get(3));
+
+            field = "animal count";
+
+            int animalCount = InputValidator.validatePositiveInt(
+                    Integer.parseInt(values.get(4).trim())
+            );
+
+            field = "immediate danger value";
+
+            boolean immediateDanger =
+                    InputValidator.validateBoolean(values.get(5));
+
+            field = "environment risk";
+
+            EnvironmentRisk environmentRisk = InputValidator.validateEnum(
+                    values.get(6), EnvironmentRisk.class
+            );
+
+            field = "priority";
+
+            Priority priority = InputValidator.validateEnum(
+                    values.get(7), Priority.class
+            );
+
+            field = "status";
+
+            IncidentStatus status = InputValidator.validateEnum(
+                    values.get(8), IncidentStatus.class
+            );
+
+            field = "special requirements";
+
+            List<String> specialRequirements = new ArrayList<>();
+
+            if (!values.get(10).isEmpty()) {
+                specialRequirements = InputValidator.validateRequirements(
+                        List.of(values.get(10).split("\\|", -1))
+                );
+            }
+
+            field = "reporter contact";
+
+            String reporterContact =
+                    InputValidator.validateContactNumber(values.get(11));
+
+            field = "incident details";
+
+            RescueIncident incident = new RescueIncident(
+                    incidentId,
+                    animalType,
+                    condition,
+                    location,
+                    animalCount,
+                    immediateDanger,
+                    environmentRisk,
+                    specialRequirements,
+                    reporterContact
+            );
+
+            incident.setPriority(priority);
+            incident.setStatus(status);
+
+            String assignedTeamId = values.get(9).trim();
+
+            // Check consistency between incident status and assigned team
+            if (status == IncidentStatus.PENDING_ASSIGNMENT
+                    && !assignedTeamId.isEmpty()) {
+
                 throw new IOException(
-                        "Animal count must be positive for incident: "
+                        "Pending incident cannot have an assigned team: "
                                 + incidentId
                 );
             }
-        } catch (NumberFormatException e) {
-            throw new IOException(
-                    "Invalid animal count for incident: " + incidentId, e
-            );
-        }
-        String dangerValue = values.get(5);
-        if (!dangerValue.equalsIgnoreCase("true") &&
-                !dangerValue.equalsIgnoreCase("false")) {
 
-            throw new IOException(
-                    "Invalid immediate danger value for incident: "
-                            + incidentId
-            );
-        }
-        try {
-            EnvironmentRisk.valueOf(values.get(6));
-        } catch (IllegalArgumentException e) {
-            throw new IOException(
-                    "Invalid environment risk for incident: "
-                            + incidentId, e
-            );
-        }
-        try {
-            Priority.valueOf(values.get(7));
-        } catch (IllegalArgumentException e) {
-            throw new IOException(
-                    "Invalid priority for incident: " + incidentId, e
-            );
-        }
-        try {
-            IncidentStatus.valueOf(values.get(8));
-        } catch (IllegalArgumentException e) {
-            throw new IOException(
-                    "Invalid status for incident: " + incidentId, e
-            );
-        }
-        String assignedTeamId = values.get(9);
-        IncidentStatus status = IncidentStatus.valueOf(values.get(8));
+            if (status != IncidentStatus.PENDING_ASSIGNMENT
+                    && assignedTeamId.isEmpty()) {
 
-        if (status == IncidentStatus.PENDING_ASSIGNMENT &&
-                !assignedTeamId.isEmpty()) {
-            throw new IOException(
-                    "Pending incident cannot have an assigned team: "
-                            + incidentId
-            );
-        }
-        if (status != IncidentStatus.PENDING_ASSIGNMENT &&
-                assignedTeamId.isBlank()) {
-            throw new IOException(
-                    "Missing assigned team for incident: " + incidentId
-            );
-        }
-        String requirements = values.get(10);
+                throw new IOException(
+                        "Missing assigned team for incident: " + incidentId
+                );
+            }
 
-        if (!requirements.isEmpty()) {
-            for (String requirement : requirements.split("\\|", -1)) {
-                if (requirement.isBlank()) {
+            if (!assignedTeamId.isEmpty()) {
+
+                field = "assigned team ID";
+
+                assignedTeamId =
+                        InputValidator.validateTeamId(assignedTeamId);
+
+                RescueTeam assignedTeam = null;
+
+                for (RescueTeam team : teams) {
+                    if (team.getTeamId().equals(assignedTeamId)) {
+                        assignedTeam = team;
+                        break;
+                    }
+                }
+
+                if (assignedTeam == null) {
                     throw new IOException(
-                            "Invalid special requirements for incident: "
-                                    + incidentId
+                            "Assigned team not found for incident: " + incidentId
                     );
                 }
+
+                incident.setAssignedTeam(assignedTeam);
             }
-        }
-        if (values.get(11).isBlank()) {
+
+            return incident;
+
+        } catch (IllegalArgumentException e) {
+
             throw new IOException(
-                    "Missing reporter contact for incident: " + incidentId
+                    "Invalid " + field + " for incident: " + incidentId, e
             );
         }
     }
+
+    // Escape quotation marks when writing CSV values
+    private String escapeCSV(String value) {
+
+        if (value == null) {
+            return "";
+        }
+
+        return "\"" + value.replace("\"", "\"\"") + "\"";
+    }
+
+    // Separate CSV columns while handling quoted values
     private List<String> parseCSVLine(String line) throws IOException {
+
         List<String> values = new ArrayList<>();
         StringBuilder currentValue = new StringBuilder();
         boolean insideQuotes = false;
+
         for (int i = 0; i < line.length(); i++) {
+
             char c = line.charAt(i);
+
             if (c == '"') {
+
                 if (insideQuotes && i + 1 < line.length()
                         && line.charAt(i + 1) == '"') {
+
                     currentValue.append('"');
                     i++;
+
                 } else {
                     insideQuotes = !insideQuotes;
                 }
+
             } else if (c == ',' && !insideQuotes) {
+
                 values.add(currentValue.toString());
                 currentValue.setLength(0);
+
             } else {
                 currentValue.append(c);
             }
         }
+
         if (insideQuotes) {
             throw new IOException("Unclosed quotation mark in CSV row.");
         }
+
         values.add(currentValue.toString());
 
         return values;

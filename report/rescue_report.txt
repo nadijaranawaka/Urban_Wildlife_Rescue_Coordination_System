@@ -1,8 +1,8 @@
 ========== WILDLIFE RESCUE REPORT ==========
-Total Incidents: 12
+Total Incidents: 13
 Completed Incidents: 7
 Pending Incidents: 3
-Active Incidents: 2
+Active Incidents: 3
 
 ========== COMPLETED INCIDENTS ==========
 
@@ -48,14 +48,14 @@ Animal: REPTILE | Condition: ABANDONED | Count: 1 | Location: Nuwara Eliya
 Danger: false | Risk: LOW | Equipment: [Water Rescue Equipment, Protective Gloves] | Contact: 0775196168
 
 
---- INC010 | HIGH | PENDING_ASSIGNMENT | Team: None ---
-Animal: BIRD | Condition: TRAPPED | Count: 2 | Location: Gampaha
-Danger: false | Risk: HIGH | Equipment: [Climbing Equipment] | Contact: 0771231234
-
-
 --- INC011 | LOW | PENDING_ASSIGNMENT | Team: None ---
 Animal: MAMMAL | Condition: ABANDONED | Count: 1 | Location: Kalutara
 Danger: false | Risk: LOW | Equipment: [First Aid Kit] | Contact: 0778908907
+
+
+--- INC013 | CRITICAL | PENDING_ASSIGNMENT | Team: None ---
+Animal: MAMMAL | Condition: DISPLACED | Count: 1 | Location: Dehiwala
+Danger: true | Risk: HIGH | Equipment: [Animal Carrier, Rescue Net] | Contact: 0771231234
 
 
 ========== ASSIGNED INCIDENTS ==========
@@ -70,4 +70,9 @@ Danger: true | Risk: HIGH | Equipment: [Animal Carrier, First Aid Kit] | Contact
 --- INC003 | CRITICAL | IN_PROGRESS | Team: TEAM001 ---
 Animal: BIRD | Condition: TRAPPED | Count: 9 | Location: kandy
 Danger: false | Risk: HIGH | Equipment: [Animal Carrier, Climbing Equipment] | Contact: 0731231221
+
+
+--- INC010 | HIGH | IN_PROGRESS | Team: TEAM001 ---
+Animal: BIRD | Condition: TRAPPED | Count: 2 | Location: Gampaha
+Danger: false | Risk: HIGH | Equipment: [Climbing Equipment] | Contact: 0771231234
 

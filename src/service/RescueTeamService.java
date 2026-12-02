@@ -7,8 +7,10 @@ import model.RescueTeam;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Logger;
 
 public class RescueTeamService {
+    private static final Logger logger = Logger.getLogger(RescueTeamService.class.getName());
 
     // Stores all registered rescue teams
     private List<RescueTeam> rescueTeams = new ArrayList<>();
@@ -21,12 +23,14 @@ public class RescueTeamService {
         }
 
         if (findTeamById(team.getTeamId()) != null) {
+            logger.warning("Duplicate team ID: " + team.getTeamId());
             throw new IllegalArgumentException(
                     "A team with this ID already exists."
             );
         }
 
         rescueTeams.add(team);
+        logger.info("Rescue team registered: " + team.getTeamId());
     }
 
     // Creates a new rescue team and registers it in the system

@@ -11,12 +11,14 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.logging.Logger;
 
 public class ConcurrentProcessingService {
 
     private final AssignmentService assignmentService;
     private final IncidentService incidentService;
     private record SearchResult(String threadName, List<RescueTeam> teams) {}
+    private static final Logger logger = Logger.getLogger(ConcurrentProcessingService.class.getName());
 
 
     public ConcurrentProcessingService(AssignmentService assignmentService, IncidentService incidentService) {
@@ -25,6 +27,7 @@ public class ConcurrentProcessingService {
         this.incidentService = incidentService;
     }
     public List<RescueIncident> processIncidents( List<RescueIncident> incidents) {
+        logger.info("Concurrent priority assessment started.");
         ExecutorService executor = Executors.newFixedThreadPool(3);
         List<Future<RescueIncident>> tasks = new ArrayList<>();
         List<RescueIncident> results = new ArrayList<>();
@@ -40,7 +43,9 @@ public class ConcurrentProcessingService {
             for (Future<RescueIncident> task : tasks) {
                 results.add(task.get());
             }
+            logger.info("Concurrent priority assessment completed.");
             return results;
+
 
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -54,6 +59,7 @@ public class ConcurrentProcessingService {
         }
     }
     public void registerIncidentsConcurrently(List<RescueIncident> incidents) {
+        logger.info("Concurrent incident registration started.");
         for (int i = 0; i < incidents.size(); i++) {
             String id = incidents.get(i).getIncidentId();
             if (incidentService.findIncidentById(id) != null) {
@@ -87,6 +93,7 @@ public class ConcurrentProcessingService {
             for (Future<?> task : tasks) {
                 task.get();
             }
+            logger.info("Concurrent incident registration completed.");
 
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -102,7 +109,7 @@ public class ConcurrentProcessingService {
         }
     }
     public List<List<RescueTeam>> searchTeamsConcurrently(List<RescueIncident> incidents) {
-
+        logger.info("Concurrent team matching started.");
         ExecutorService executor = Executors.newFixedThreadPool(3);
         List<Future<SearchResult>> tasks = new ArrayList<>();
         List<List<RescueTeam>> results = new ArrayList<>();
@@ -135,7 +142,7 @@ public class ConcurrentProcessingService {
                                 "Thread: " + result.threadName()
                 );
             }
-
+            logger.info("Concurrent team matching completed.");
             return results;
 
         } catch (InterruptedException e) {

@@ -6,9 +6,11 @@ import enums.IncidentCondition;
 import model.RescueIncident;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Logger;
 
 
 public class IncidentService {
+    private static final Logger logger = Logger.getLogger(IncidentService.class.getName());
 
     // Stores all incidents managed by this service.
     private List<RescueIncident> incidents = new ArrayList<>();
@@ -26,6 +28,7 @@ public class IncidentService {
 
         // Prevents two incidents from having the same ID.
         if (findIncidentById(incident.getIncidentId()) != null) {
+            logger.warning("Duplicate incident ID: " + incident.getIncidentId());
             throw new IllegalArgumentException(
                     "An incident with this ID already exists."
             );
@@ -39,6 +42,7 @@ public class IncidentService {
                 nextIncidentNumber = number + 1;
             }
         }
+        logger.info("Incident registered: " + incident.getIncidentId() + " | Priority: " + incident.getPriority());
     }
 
     // Searches for an incident using its ID.
